@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Zynx Boardroom — Gemini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14161a;--bg2:#1b1e24;--card:#22262e;--card2:#2a2f38;--line:#343a45;--tx:#eceff4;--tx2:#a8b0be;--tx3:#7b8494;--acc:#f5b544;--acc2:#ffd488;--accink:#1a1303;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--info:#60a5fa;--r:16px;--gut:max(16px,env(safe-area-inset-left));--gutr:max(16px,env(safe-area-inset-right));--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef0f4;--bg2:#e4e7ed;--card:#ffffff;--card2:#f4f5f8;--line:#d5d9e1;--tx:#171a20;--tx2:#4b5363;--tx3:#78808f;--acc:#b86e00;--acc2:#8a5200;--accink:#fff;--ok:#16803c;--warn:#a16207;--bad:#c0262d;--info:#1d5fc4}}
+:root[data-theme="light"]{--bg:#eef0f4;--bg2:#e4e7ed;--card:#ffffff;--card2:#f4f5f8;--line:#d5d9e1;--tx:#171a20;--tx2:#4b5363;--tx3:#78808f;--acc:#b86e00;--acc2:#8a5200;--accink:#fff;--ok:#16803c;--warn:#a16207;--bad:#c0262d;--info:#1d5fc4}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding-top:env(safe-area-inset-top)}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:10px var(--gutr) 8px var(--gut);min-height:52px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--acc),#ff7a45);display:grid;place-items:center;color:var(--accink);font-weight:800;font-size:15px}
+.brand small{display:block;font-weight:500;color:var(--tx3);font-size:11px;margin-top:-2px}
+.rec{display:flex;align-items:center;gap:6px;font:600 12px var(--mono);color:var(--tx2);background:var(--card);padding:5px 10px;border-radius:99px;border:1px solid var(--line)}
+.rec i{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:blink 1.6s infinite}
+.focus{margin-left:auto;display:flex;align-items:center;gap:8px;max-width:46vw}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chip b{color:var(--tx)}
+.iconbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--tx2);font-size:16px;flex:none}
+.iconbtn:hover{background:var(--card2);color:var(--tx)}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;padding:4px var(--gutr) 8px var(--gut);min-height:0}
+.stagewrap{position:relative;min-height:0;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}.stage .tile.you{grid-column:span 2}.stage.spot .tile.you{grid-column:auto}
+.stage.spot{grid-template-columns:1fr 1fr 1fr 1fr;grid-template-rows:3fr 1fr}
+.stage.spot .tile.sp{grid-column:1/-1;grid-row:1}
+.stage.spot .tile:not(.sp){grid-row:2}
+.stage.spot .tile:not(.sp) .role,.stage.spot .tile:not(.sp) .status{display:none}
+.stage.spot .tile:not(.sp) .av{width:46px;height:46px;font-size:17px}
+.tile{position:relative;border-radius:var(--r);background:var(--card);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;min-height:0;transition:box-shadow .25s,border-color .25s,transform .25s}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--h) 22%,transparent),transparent 65%);opacity:.9}
+.tile.speaking{border-color:var(--h);box-shadow:0 0 0 2px var(--h),0 0 30px color-mix(in srgb,var(--h) 45%,transparent)}
+.tile.thinking{border-color:color-mix(in srgb,var(--h) 55%,var(--line))}
+.tile.muted-ag{opacity:.45;filter:grayscale(.7)}
+.av{position:relative;width:min(84px,18vh);height:min(84px,18vh);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(20px,4vh,30px);color:#fff;background:linear-gradient(145deg,var(--h),color-mix(in srgb,var(--h) 55%,#000));box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.av::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--h);opacity:0}
+.tile.speaking .av::after{animation:pulse 1.2s infinite}
+.tile.speaking .av{animation:talk .42s ease-in-out infinite alternate}@keyframes talk{from{transform:scale(1)}to{transform:scale(1.08)}}
+.tile.speaking .nm .n{background:var(--h);color:#06080c}.tile.speaking .wave{height:24px}.tile.speaking .wave i{animation-duration:.42s}
+.tile.you video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:0}.tile.you.cam .av{display:none}.tile.you.cam::before{display:none}
+.tile.you .av{background:linear-gradient(145deg,#64748b,#334155)}
+.nm{position:absolute;left:10px;bottom:8px;right:52px;display:flex;align-items:center;gap:8px;font-size:12px;z-index:1}
+.nm .n{font-weight:700;background:rgba(10,12,16,.62);color:#fff;padding:2px 9px;border-radius:8px;backdrop-filter:blur(4px)}
+.nm .role{color:var(--tx2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.batt{position:absolute;top:9px;right:36px;width:30px;height:11px;border-radius:4px;border:1px solid var(--tx3);padding:1px;background:rgba(0,0,0,.25);z-index:3}.batt i{display:block;height:100%;border-radius:2px;transition:width .6s}.batt::after{content:'';position:absolute;right:-4px;top:2px;width:2px;height:5px;background:var(--tx3);border-radius:1px}
+.status{position:absolute;top:8px;left:10px;right:76px;font-size:11px;color:var(--tx2);z-index:1;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:inline-flex;gap:3px}.dots i{width:4px;height:4px;border-radius:50%;background:var(--tx2);animation:dot 1.1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.wave{position:absolute;top:8px;right:10px;display:flex;gap:2px;align-items:center;height:18px;z-index:1;opacity:0}
+.tile.speaking .wave{opacity:1}
+.wave i{width:3px;background:var(--h);border-radius:2px;height:5px;animation:wv .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}
+.tbtn{position:absolute;bottom:6px;right:8px;z-index:2;font-size:11px;color:var(--tx3);padding:2px 6px;border-radius:6px}
+.tbtn:hover{background:rgba(0,0,0,.35);color:var(--tx)}
+.hand{position:absolute;top:8px;right:10px;font-size:16px;z-index:2;animation:bob 1s infinite}
+/* captions */
+.cc{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,92%);background:rgba(8,10,14,.82);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.45;backdrop-filter:blur(6px);z-index:5;pointer-events:none;border:1px solid rgba(255,255,255,.08)}
+.cc b{color:var(--acc2);font-weight:700;margin-right:6px}
+.cc .tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* side */
+.side{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);min-height:0;overflow:hidden}
+.tabs{display:flex;gap:2px;padding:6px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:7px 11px;border-radius:9px;color:var(--tx2);font-weight:600;font-size:12.5px;white-space:nowrap;position:relative}
+.tab[aria-selected="true"]{background:var(--card2);color:var(--tx)}
+.tab .bd{display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:8px;background:var(--acc);color:var(--accink);font-size:10px;margin-left:5px;padding:0 4px}
+.pane{flex:1;min-height:0;overflow:auto;padding:12px;scroll-behavior:smooth}
+.pane>*+*{margin-top:10px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.msg{display:grid;grid-template-columns:30px 1fr;gap:9px}
+.msg .a{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:var(--h,#64748b)}
+.msg .h{font-size:12px;color:var(--tx3)}.msg .h b{color:var(--tx);margin-right:6px}
+.msg .t{white-space:pre-wrap;word-break:break-word;font-size:13.5px}
+.msg.sys{grid-template-columns:1fr;color:var(--tx3);font-size:12px;text-align:center}
+.tool{display:inline-block;font:11px var(--mono);color:var(--info);background:color-mix(in srgb,var(--info) 12%,transparent);padding:1px 7px;border-radius:6px;margin:2px 4px 2px 0}
+.btn{padding:8px 13px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:13px;color:var(--tx)}
+.btn:hover{border-color:var(--tx3)}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+label.f{display:grid;gap:3px;font-size:11.5px;color:var(--tx3);font-weight:600}
+input,select,textarea{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%;color:var(--tx);min-width:0}
+textarea{resize:vertical;min-height:60px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.kv dt{color:var(--tx3)}.kv dd{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:6px;letter-spacing:.02em}
+.tag.v{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.u{background:color-mix(in srgb,var(--info) 18%,transparent);color:var(--info)}
+.tag.c{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc2)}
+.tag.a{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.tag.p{background:color-mix(in srgb,var(--tx3) 25%,transparent);color:var(--tx2)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--tx3);font-weight:600;font-size:11px;padding:4px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:5px;background:var(--card2);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.verdict{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;font-weight:800;font-size:15px}
+.verdict.go{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.verdict.ver{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.verdict.stop{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.verdict small{display:block;font-weight:500;color:var(--tx2);font-size:12px}
+.pimg{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:10px;flex:none}
+.empty{color:var(--tx3);text-align:center;padding:22px 8px;font-size:13px}
+.linkgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lk{display:block;padding:8px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--tx);text-decoration:none}
+.lk small{display:block;color:var(--tx3);font-weight:500;font-size:11px}
+.lk:hover{border-color:var(--acc)}
+.fileitem{display:flex;align-items:center;gap:10px}
+.fileitem .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--card2);color:var(--acc2);flex:none}
+.fileitem .m{min-width:0;flex:1}.fileitem .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fileitem .m small{color:var(--tx3)}
+/* bottom bar */
+.bottom{padding:6px var(--gutr) max(10px,env(safe-area-inset-bottom)) var(--gut);display:grid;gap:8px}
+.agenda{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.agenda::-webkit-scrollbar{display:none}
+.pill{flex:none;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--tx2)}
+.pill:hover{color:var(--tx);border-color:var(--acc)}
+.pill:disabled{opacity:.45}
+.bar2{display:flex;align-items:flex-end;gap:8px}
+.compose{flex:1;display:flex;align-items:flex-end;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:5px 6px 5px 14px}
+.compose:focus-within{border-color:var(--acc)}
+.compose textarea{border:0;background:transparent;min-height:34px;max-height:120px;padding:7px 0;resize:none;outline:none}
+.send{width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-weight:800;flex:none}
+.send:disabled{opacity:.4}
+.ctl{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none;color:var(--tx2)}
+.ctl.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.ctl.leave{background:var(--bad);color:#fff;border-color:var(--bad);width:54px;border-radius:22px}
+.ctl.rec{background:var(--bad);color:#fff;border-color:var(--bad);animation:blink 1.2s infinite}
+.ctl.stop{background:var(--bad);color:#fff;border-color:var(--bad)}
+.thumbs{display:flex;gap:6px}.thumbs img{width:38px;height:38px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal>div{background:var(--bg2);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);max-height:88dvh;overflow:auto;padding:16px}
+.modal h2{font-size:17px;margin-bottom:10px}
+.modal>div>*+*{margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:9px 14px;border-radius:12px;z-index:60;font-size:13px;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.sw{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.sw input{width:auto}
+@keyframes blink{50%{opacity:.25}}
+@keyframes pulse{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes wv{0%,100%{height:5px}50%{height:16px}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* mobile */
+.mtabs{display:none}
+@media (max-width:980px){
+ .main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .stage{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
+ .stage.spot{grid-template-columns:repeat(4,1fr);grid-template-rows:3fr 1fr 1fr}
+ .side{position:fixed;inset:auto 0 0 0;height:78dvh;border-radius:18px 18px 0 0;z-index:40;box-shadow:0 -10px 40px rgba(0,0,0,.5);transform:translateY(105%);transition:transform .25s}
+ .side.open{transform:none}
+ .focus{display:none}
+ .tile .role{display:none}
+ .cc{font-size:13px;bottom:6px}
+}
+@media (max-width:980px){.bar2{flex-wrap:wrap;justify-content:space-between}.compose{order:-1;flex:1 1 100%}.ctl{width:40px;height:40px;font-size:16px}.ctl.leave{width:52px}.bottom{overflow:hidden}.top{gap:8px}.brand small{display:none}}
+@media (max-width:980px) and (max-height:700px){.stage{grid-template-rows:repeat(3,minmax(0,1fr))}.av{width:44px;height:44px;font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <header class="top">
+  <div class="brand"><div class="logo">Z</div><div>Zynx Boardroom<small>Gemini edition · India → USA</small></div></div>
+  <div class="rec" title="Meeting timer"><i></i><span id="timer">00:00</span></div>
+  <div class="focus"><span class="chip" id="focusChip">Focus: <b>koi product nahi</b></span></div>
+  <button class="iconbtn" id="btnTheme" title="Theme" aria-label="Theme">◐</button>
+  <button class="iconbtn" id="btnSet" title="Settings" aria-label="Settings">⚙</button>
+</header>
+<div class="main">
+ <div class="stagewrap">
+  <div class="stage" id="stage"></div>
+  <div class="cc" id="cc" hidden><b id="ccN"></b><span class="tx" id="ccT"></span></div>
+ </div>
+ <aside class="side" id="side">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="pane" id="pane"></div>
+ </aside>
+</div>
+<footer class="bottom">
+ <div class="agenda" id="agenda"></div>
+ <div class="thumbs" id="thumbs" hidden></div>
+ <div class="bar2">
+  <button class="ctl" id="bMic" title="Bol kar baat karo (mic)" aria-label="Mic" aria-pressed="false" hidden>🎤</button>
+  <button class="ctl" id="bCam" title="Camera on/off — agents tumhe (emotion/file) dekh sakte hain" aria-label="Camera">📷</button>
+  <button class="ctl" id="bLook" title="👁 Dikhao: abhi ka frame agents ko dikhao (file / cheez)" aria-label="Show frame" hidden>👁</button>
+  <button class="ctl" id="bCC" title="Live captions" aria-label="Captions" aria-pressed="true">CC</button>
+  <button class="ctl" id="bVoice" title="Agents ki awaaz (text-to-speech)" aria-label="Voice" aria-pressed="false">🔊</button>
+  <button class="ctl" id="bLay" title="Grid / Spotlight" aria-label="Layout">▦</button>
+  <div class="compose">
+   <textarea id="inp" rows="1" placeholder="Boardroom me bolo… (jaise: “wireless earbuds ke liye poora review karo”)" aria-label="Message"></textarea>
+   <button class="iconbtn" id="bAttach" title="Screenshot attach karo (Amazon / SellerAmp)" aria-label="Attach screenshot" style="border:0;background:none">📎</button>
+   <button class="send" id="bSend" aria-label="Send">➤</button>
+  </div>
+  <button class="ctl stop" id="bStop" title="Stop" aria-label="Stop" hidden>■</button>
+  <button class="ctl" id="bPanel" title="Panels" aria-label="Panels" style="display:none">☰</button>
+  <button class="ctl leave" id="bLeave" title="Meeting khatam + minutes" aria-label="End meeting">⏻</button>
+ </div>
+ <input type="file" id="file" accept="image/*" multiple hidden>
+ <input type="file" id="restore" accept="application/json" hidden>
+</footer>
+</div>
+<div id="modalRoot"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+/* ============ GEMINI EDITION: shim for window.claude (runs BEFORE the app) ============ */
+(function(){
+const GK='zynx-gemini-v1';let GC={};try{GC=JSON.parse(localStorage.getItem(GK)||'{}')}catch(e){}
+GC=Object.assign({key:'',key2:'',mFast:'gemini-3.8-flash-lite',mMain:'gemini-3.8-flash',mPro:'',mTts:'gemini-3.8-flash-tts',tts:true,hands:false,voices:{},kmap:{aarav:1,zoya:1,kabir:2,meera:2}},GC);if(!GC.kmap)GC.kmap={aarav:1,zoya:1,kabir:2,meera:2};
+window.GC=GC;window.gSaveCfg=()=>{try{localStorage.setItem(GK,JSON.stringify(GC))}catch(e){}};
+const GB='https://generativelanguage.googleapis.com/v1beta/';
+window.DEFV={aarav:'Charon',zoya:'Aoede',meera:'Sulafat',kabir:'Orus',rohan:'Iapetus',isha:'Kore',naina:'Leda'};
+window.GVOICES=['Zephyr','Puck','Charon','Kore','Fenrir','Leda','Orus','Aoede','Callirrhoe','Autonoe','Enceladus','Iapetus','Umbriel','Algieba','Despina','Erinome','Algenib','Rasalgethi','Laomedeia','Achernar','Alnilam','Schedar','Gacrux','Pulcherrima','Achird','Zubenelgenubi','Vindemiatrix','Sadachbia','Sadaltager','Sulafat'];
+const gerr=(st,msg)=>({code:st===429?'rate_limited':(st===401||st===403||(st===400&&/API key|api_key/i.test(msg||'')))?'not_granted':st>=500?'upstream_error':'invalid_request',message:'HTTP '+st+': '+(msg||'error'),status:st});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let lastReq=0;
+const KC={},LR={};
+const gKeys=()=>[GC.key,GC.key2].filter(Boolean);
+function pickKey(xo){const ks=gKeys();if(ks.length<2)return ks[0];const ag=(xo&&xo.agent)||window.zAg;const n=(GC.kmap&&GC.kmap[ag])||1;const pref=n===2?GC.key2:GC.key,alt=pref===GC.key?GC.key2:GC.key,now=Date.now();if((KC[pref]||0)<=now)return pref;if((KC[alt]||0)<=now)return alt;return (KC[pref]||0)<=(KC[alt]||0)?pref:alt}
+window.pickKey=pickKey;
+async function gfetch(path,body,signal,method,xo){
+ if(!GC.key)throw{code:'not_granted',message:'Gemini API key set karo (🔑 button)'};
+ for(let a=0;a<5;a++){
+  const k=pickKey(xo);const gap=(LR[k]||0)+(window.zFast?250:700)-Date.now();if(gap>0)await sleep(gap);LR[k]=Date.now();
+  let r;try{r=await fetch(GB+path,{method:method||'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:body?JSON.stringify(body):undefined,signal})}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled',message:'cancelled'};throw{code:'upstream_error',message:'Network error — internet check karo ya extension/adblock band karo: '+(e&&e.message)}}
+  if(r.ok)return r;let m='',j=null;try{j=await r.json();m=j.error.message}catch(e){}
+  if(r.status===404&&!GC._det&&/^models\/[^:]+:/.test(path)&&window.gDetect){GC._det=true;const old=path.match(/^models\/([^:]+):/)[1],was={m:GC.mMain,f:GC.mFast,t:GC.mTts};try{await window.gDetect()}catch(e){}const nw=old===was.f?GC.mFast:old===was.t?GC.mTts:GC.mMain;if(nw&&nw!==old){window.toast&&window.toast('Model "'+old+'" nahi mila — "'+nw+'" use kar raha hoon',4000);path=path.replace(old,nw);continue}}
+  if(r.status===429&&a<(xo&&xo.tries!=null?xo.tries:4)){let w=0;try{const d=(j.error.details||[]).find(x=>x.retryDelay);if(d)w=parseFloat(d.retryDelay)*1000}catch(e){}if(!w){const mm=(m||'').match(/retry in ([\d.]+)s/i);if(mm)w=parseFloat(mm[1])*1000}KC[k]=Date.now()+Math.min(Math.max(w||15000,5000),60000);{const k2=pickKey(xo);if(k2&&k2!==k&&(KC[k2]||0)<=Date.now()){window.toast&&window.toast('Ek key ki limit lagi — doosri key se chala raha hoon',2500);continue}}w=Math.min(Math.max(w||4000*(a+1),2500),(xo&&xo.maxWait)||45000);window.toast&&window.toast('Gemini free limit — '+Math.round(w/1000)+' sec ruk ke phir try karta hoon…',w);await sleep(w);continue}
+  throw gerr(r.status,m)}
+ throw{code:'rate_limited',message:'Gemini limit baar-baar lag rahi hai — thoda ruko ya 🔑 me rounds kam karo'}}
+window.gfetch=gfetch;
+const clean=s=>{if(!s||typeof s!=='object')return undefined;const o={};if(s.type)o.type=String(s.type).toUpperCase();if(s.description)o.description=s.description;if(s.enum)o.enum=s.enum;if(s.required)o.required=s.required;if(s.properties){o.properties={};for(const k in s.properties)o.properties[k]=clean(s.properties[k])||{type:'string'}}if(s.items)o.items=clean(s.items);return o};
+const tierModel=t=>t==='quick'?(GC.mFast||GC.mMain):t==='complex'?(GC.mPro||GC.mMain):GC.mMain;
+const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const toContents=inp=>typeof inp==='string'?[{role:'user',parts:[{text:inp}]}]:inp.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+async function sample(input,o){o=o||{};const tier=o.modelTier||'default';const model=tierModel(tier);const contents=toContents(input);
+ if(o.images){const imgs=Array.isArray(o.images)?o.images:[o.images];const parts=[];for(const b of imgs){parts.push({inlineData:{mimeType:b.type||'image/png',data:b64(await b.arrayBuffer())}})}contents[contents.length-1].parts.push(...parts)}
+ const tools=o.tools||[];const decls=tools.map(t=>{const d={name:t.name,description:t.description};const p=clean(t.inputSchema);if(p&&p.properties&&Object.keys(p.properties).length)d.parameters=p;return d});
+ let full='';
+ for(let round=0;round<7;round++){
+  const body={contents,generationConfig:{temperature:.85}};if(tier==='quick'&&/gemini-2\.5/.test(model))body.generationConfig.thinkingConfig={thinkingBudget:0};if(decls.length)body.tools=[{functionDeclarations:decls}];
+  const r=await gfetch(`models/${model}:streamGenerateContent?alt=sse`,body,o.signal);
+  const reader=r.body.getReader(),dec=new TextDecoder();let buf='';const parts=[],calls=[];
+  const handle=line=>{if(!line.startsWith('data:'))return;const js=line.slice(5).trim();if(!js||js==='[DONE]')return;let j;try{j=JSON.parse(js)}catch(e){return}
+   if(j.error)throw gerr(j.error.code||500,j.error.message);
+   const ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+   for(const p of ps){parts.push(p);if(p.functionCall)calls.push(p);else if(p.text&&!p.thought){full+=p.text;o.onText&&o.onText({text:full,delta:p.text})}}};
+  try{for(;;){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){handle(buf.slice(0,i).replace(/\r$/,''));buf=buf.slice(i+1)}}if(buf)handle(buf.trim())}
+  catch(e){if(e&&(e.name==='AbortError'||e.code==='cancelled'))throw{code:'cancelled',message:'cancelled',text:full};throw e}
+  if(!calls.length)break;
+  contents.push({role:'model',parts});const resp=[];
+  for(const c of calls){const t=tools.find(x=>x.name===c.functionCall.name);let res;try{res=t?await t.execute(c.functionCall.args||{},{signal:o.signal}):{error:'unknown tool'}}catch(e){res={error:String(e&&e.message||e)}}
+   if(res===null||typeof res!=='object'||Array.isArray(res))res={result:res};resp.push({functionResponse:{name:c.functionCall.name,response:res}})}
+  contents.push({role:'user',parts:resp})}
+ if(!full.trim())throw{code:'empty_completion',message:'Gemini ne khali jawab diya'};
+ return{text:full,truncated:false,modelTierApplied:tier}}
+sample.json=async(input,o)=>{o=o||{};const model=tierModel(o.modelTier||'quick');const r=await gfetch(`models/${model}:generateContent`,{contents:toContents(input),generationConfig:{temperature:.3,responseMimeType:'application/json'}},o.signal);const j=await r.json();const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').replace(/^```json|```$/g,'').trim();try{return JSON.parse(t)}catch(e){throw{code:'invalid_json',message:'JSON parse fail',text:t}}};
+sample.limits=async()=>({maxPromptBytes:1e6,images:{maxCount:4,maxInputBytes:8e6,mediaTypes:['image/png','image/jpeg','image/webp']},tools:{maxCount:12}});
+window.gSample=sample;
+/* ---- live web search via Gemini Google Search grounding ---- */
+window.gWebSearch=async(q,signal)=>{const r=await gfetch(`models/${GC.mMain}:generateContent`,{contents:[{role:'user',parts:[{text:q+'\n\nAnswer concisely with concrete prices, platforms/stores and dates. If you cannot find it, say so clearly. Do not guess.'}]}],tools:[{google_search:{}}]},signal);const j=await r.json();const c=j.candidates&&j.candidates[0]||{};const text=((c.content&&c.content.parts)||[]).map(p=>p.text||'').join('').trim();const gm=c.groundingMetadata||{};const sources=(gm.groundingChunks||[]).map(x=>x.web?{title:x.web.title,url:x.web.uri}:null).filter(Boolean).slice(0,6);return{answer:text.slice(0,2800),sources,searchedOn:new Date().toDateString(),note:'Web (Google Search via Gemini) — unverified until user confirms on the store page.'}};
+/* ---- downloads shim ---- */
+const downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return{status:'saved'}}};
+/* ---- dictation shim: mic -> VAD -> WAV -> Gemini transcription ---- */
+function wav16(chunks,rate){let n=0;chunks.forEach(c=>n+=c.length);const all=new Float32Array(n);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});const ratio=rate/16000,len=Math.floor(n/ratio);const pcm=new Int16Array(len);for(let i=0;i<len;i++){const s=Math.max(-1,Math.min(1,all[Math.floor(i*ratio)]));pcm[i]=s<0?s*0x8000:s*0x7fff}
+ const buf=new ArrayBuffer(44+pcm.length*2),v=new DataView(buf);const w=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length*2,true);new Int16Array(buf,44).set(pcm);return buf}
+function makeDict(){const h={};let bN=0,st='idle',stream=null,ctx=null,proc=null,src=null,chunks=[],voiced=0,lastVoice=0,startT=0,rate=48000,heard=false;
+ const setS=(s,r)=>{st=s;h.s&&h.s({state:s,reason:r})};
+ async function transcribe(buf){const r=await gfetch(`models/${GC.mFast||GC.mMain}:generateContent`,{contents:[{role:'user',parts:[{text:'Transcribe this audio exactly. The speaker mixes Hindi/Urdu/English (Hinglish). Output ONLY the transcript, in Roman script (Hinglish) with natural spelling, no quotes or commentary. If there is no clear speech output nothing.'},{inlineData:{mimeType:'audio/wav',data:b64(buf)}}]}],generationConfig:{temperature:0}});const j=await r.json();return((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').trim()}
+ /* mic stream ek baar khulta hai aur chalu rehta hai (permission baar-baar nahi maangta); release() se hi band hota hai */
+ function release(){try{proc&&(proc.onaudioprocess=null,proc.disconnect());src&&src.disconnect();stream&&stream.getTracks().forEach(t=>t.stop());ctx&&ctx.close()}catch(e){}stream=ctx=proc=src=null}
+ function onAudio(ev){if(st!=='listening')return;const d=ev.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length),now=performance.now();if(rms>0.02){voiced++;heard=true;lastVoice=now;window.__micLevel=rms}if(window.zBarge){if(rms>0.05){if(++bN>=3){bN=0;window.zBarge()}}else bN=0}
+  if(heard&&now-lastVoice>1300)finish();else if(!heard&&now-startT>10000)finish();else if(now-startT>50000)finish()}
+ async function finish(force){if(st!=='listening')return;setS('finishing');
+  const ok=heard&&voiced>=3;const cs=chunks;chunks=[];
+  if(!ok){setS('idle','stopped');return}
+  try{const t=await transcribe(wav16(cs,rate));if(t&&!/^\W*$/.test(t))h.f&&h.f({text:t})}catch(e){window.toast&&window.toast('Transcribe error: '+(e.message||e.code))}
+  setS('idle','stopped')}
+ return{
+  async start(){if(!GC.key)throw{code:'not_granted',message:'Gemini API key set karo (🔑)'};if(st!=='idle')return;setS('starting');
+   const live=stream&&stream.active&&stream.getAudioTracks().some(t=>t.readyState==='live');
+   if(!live){release();try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){setS('idle','not_granted');const n=e&&e.name;throw{code:'not_granted',message:n==='NotAllowedError'||n==='SecurityError'?'Mic BLOCK hai — address bar ke left me 🔒/🎤 icon dabao → Microphone → Allow, phir page reload karo. (Agar Claude app ke andar khola hai to file ko seedha Chrome me kholo.)':n==='NotFoundError'?'Is device me microphone nahi mila — mic plug/enable karo.':n==='NotReadableError'?'Mic kisi aur app ne le rakha hai — wo band karo.':'Mic error: '+(e&&e.message||n)}}
+    const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();rate=ctx.sampleRate;src=ctx.createMediaStreamSource(stream);proc=ctx.createScriptProcessor(4096,1,1);proc.onaudioprocess=onAudio;src.connect(proc);proc.connect(ctx.destination)}
+   if(ctx.state==='suspended')await ctx.resume();rate=ctx.sampleRate;chunks=[];voiced=0;heard=false;lastVoice=startT=performance.now();setS('listening')},
+  async stop(){if(st==='listening')await finish(true)},release,hasStream:()=>!!stream,active:()=>st==='listening'||st==='starting'||st==='finishing',busy:()=>st!=='idle',
+  onPartial:f=>{h.p=f;return()=>{}},onFinal:f=>{h.f=f;return()=>{}},onState:f=>{h.s=f;return()=>{}}}}
+const dict=(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?makeDict():null;window.gDict=dict;
+window.claude={use:async n=>n==='sample'?sample:n==='downloads'?downloads:n==='dictation'?dict:null};
+})();
+
+</script>
+<script>
+/* ================= CORE ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fN=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('en-US');
+const fU=n=>n==null||isNaN(n)?'—':(n<0?'-$':'$')+Math.abs(n).toFixed(2);
+const fI=n=>n==null||isNaN(n)?'—':(n<0?'-₹':'₹')+Math.round(Math.abs(n)).toLocaleString('en-IN');
+const fP=n=>n==null||isNaN(n)?'—':n.toFixed(1)+'%';
+const LSK='zynx-boardroom-v1';
+const DEF=()=>({set:{fx:88,ads:12,ret:4,freight:6,duty:10,costPct:20,refPct:15,deep:false,energy:true,rounds:2,rate:1,vF:'',vM:'',autoSend:true,chat:4,brainAuto:true,fast:true,fastv:false,textfirst:true,duplex:false},ui:{theme:'auto',layout:'grid',cc:true,voice:false,tab:'chat',look:true},energy:{},brain:{facts:[],products:[]},history:[],brainTurns:0,sessionSummary:'',focus:null,ledger:[],chat:[],minutes:[],files:[],outbox:[],calc:null,muted:{},t0:Date.now(),endedAt:null});
+let S=DEF();
+try{const j=localStorage.getItem(LSK);if(j){const o=JSON.parse(j);S=Object.assign(DEF(),o);S.set=Object.assign(DEF().set,o.set||{});S.ui=Object.assign(DEF().ui,o.ui||{})}}catch(e){}
+let saveT=0;const persist=()=>{try{const c=Object.assign({},S,{chat:S.chat.slice(-400)});localStorage.setItem(LSK,JSON.stringify(c))}catch(e){if(!persist.w){persist.w=1;try{toast('Storage bhar gaya — Settings → Backup lo, phir purani meeting archive karo',7000)}catch(x){}}}};const save=()=>{clearTimeout(saveT);saveT=setTimeout(persist,250)};
+addEventListener('visibilitychange',()=>{if(document.hidden)persist()});addEventListener('pagehide',persist);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function toast(t,ms=2600){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms)}
+const todayStr=()=>new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+/* ================= DATA ROOM ================= */
+const RSRC={
+ N:{n:'NBC Select',d:'30 Sep 2026',u:'https://www.nbcnews.com/select/shopping/amazon-bestsellers-october-prime-day-2026-rcna600365',t:'Amazon Bestsellers to Watch During October Prime Day 2026'},
+ H:{n:'HGTV',d:'6 Jan 2026',u:'https://www.hgtv.com/shopping/news-and-trends/top-rated-best-selling-kitchen-products-on-amazon',t:'Top-rated best-selling kitchen products on Amazon'},
+ M:{n:'MetricsCart',d:'Aug–Sep 2026',u:'https://metricscart.com/bestseller-reports/amazon-com/',t:'Amazon.com bestseller reports (avg rank in category list)'},
+ E:{n:'Exploding Topics',d:'23 Sep 2026',u:'https://explodingtopics.com/blog/trending-products',t:'44 Trending Products (search volume + 5-yr growth)'}
+};
+const MCAT={Pet:['Pet','Sep 2026'],Home:['Home & Kitchen','Sep 2026'],Beauty:['Beauty','Sep 2026'],Sports:['Sports','Sep 2026'],Office:['Office','Sep 2026'],Toys:['Toys','Aug 2026'],Patio:['Patio, Lawn & Garden','Aug 2026']};
+const NB='https://media-cldnry.s-nbcnews.com/image/upload/t_fit-320w,f_avif,q_auto:best/rockcms/2026-09/';
+/* NBC: [cat,name,asin,price,listp,reviews,others,reason,example,img,emoji,fit,generic] */
+const RN=[
+['Household','Cascade Platinum Plus Dishwasher Pods 57ct','B0DPLMRV33',22.94,0,7807,[['Home Depot',23.98]],'Household staple jo rozana use hota hai; tough stains cookware se hatata hai.','NBC editor Shalwah Evans ne cookware ke tough stains hatane ke liye use kiya.','Screenshot-2026-09-28-at-4-a80a19.png','🧼','A','dishwasher detergent pods'],
+['Electronics','Apple AirPods Pro 3 Wireless Earbuds','B0FQFB8FMG',234,249,15657,[['Apple',249]],'Active noise cancellation, heart-rate sensing, live translation, secure fit, ~8 ghante battery.','NBC: Prime Day pe $15 off (6%) — Apple ke apne $249 se sasta.','AMAZON-Apple-AirPods-Pro-3-Wireless-Earbuds-with-Active-Noise-Cancellation-f91b3b.jpg','🎧','A','wireless earbuds'],
+['Household','Dawn Powerwash Dish Spray Starter Kit (1 bottle + 3 refills)','B07YD3KQ5S',17.5,0,143665,[['Walmart',19.27]],'Stubborn khane ke daag par kaam karta hai; starter spray bottle + 3 refills ke saath.','Third-party list (amazonseo.ai) me bhi top-2 par; 143K+ reviews.','AMAZON-Dawn-Powerwash-Spray-Dish-Soap-Dishwashing-Liquid-Fresh-1-Starter-Kit--3-Refills-4x16-Fl-Oz-a41082.jpg','🧽','A','dish soap spray refill'],
+['Beauty','medicube Zero Pore Pads 2.0 (Toner Pads)','B09V7Z4TJG',18.9,0,33050,[['Target',20.99],['Ulta',21.0]],'Brand ke mutabiq pore size kam karta hai; exfoliation + pore care.','NBC reporter ne bataya ki use karne ke baad uske pores chhote dikhe.','AMAZON-medicube-Toner-Pads-Zero-Pore-Pad-20-for-Exfoliation-and-Pore-Care-309829.jpg','🧴','A','toner pads exfoliating'],
+['Grocery','Premier Protein 30g Shake Chocolate 12-pack','B07MJL8NXR',14.82,29.64,61209,[],'30g protein, no added sugar; pichhle saal ke fall Prime Day ka top seller.','NBC: last fall Prime Day me top seller raha.','AMAZON-Premier-Protein-30g-High-Protein-Shake-Chocolate-12-Pack-a6eec6.jpg','🥤','A','protein shake'],
+['Smart Home','Amazon Smart Plug 2-pack (Alexa)','B0D9C2V83V',23.98,49.98,571201,[],'Alexa voice control + scheduling; simple setup.','NBC example: ek pet turtle ki heat lamp ko schedule par chalane ke liye.','AMAZON-Amazon-Smart-Plug-Works-with-Alexa-Simple-Setup-Endless-Possibilities-2-Pack-471c9c.jpg','🔌','A','smart plug wifi'],
+['Beauty','La Roche-Posay Toleriane Double Repair Face Moisturizer 3.38oz','B01N9SPQHQ',17.84,24.99,0,[['Target',24.99],['Ulta',28.99]],'Fragrance-free, oil-free; ceramides + niacinamide. NBC ke 100 best moisturizers me #3.','Dermatologist-style gentle moisturizer — sensitive skin ke liye.','AMAZON-La-Roche-Posay-Toleriane-Double-Repair-Face-Moisturizer-338oz-f08b28.jpg','🧴','A','face moisturizer ceramide'],
+['Household','Hefty Ultra Strong 13-Gal Kitchen Trash Bags 110ct','B0BL42JY41',19.93,26.89,3667,[['Walmart',19.93]],'Lemon scent, mazboot drawstring, leak/puncture resistant.','Roz ka kitchen consumable — repeat purchase.','AMAZON-Hefty-Ultra-Strong-13-Gal-Kitchen-Trash-Bags-White-Fabuloso-Lemon-110ct-6e57ae.jpg','🗑️','A','kitchen trash bags 13 gallon'],
+['Health','Mederma Advanced Scar Gel 20g','B08SS4T6ZT',16.47,0,15041,[['Walmart',16.0],['Walgreens',19.99]],'Unscented; dermatologist-recommended scar treatment.','Old aur new scars dono ke liye positioned.','AMAZON-Mederma-Advanced-Scar-Gel-Cepalin-Scar-Treatment-Old-and-New-Scars-20g-ead75c.jpg','🩹','A','scar gel silicone'],
+['Electronics','Apple AirTag (2nd Gen)','B0GJTFXNRX',24,29,11337,[['Best Buy',29],['Walmart',24]],'Battery 1 saal se zyada; precision finding range.','NBC reviewer Harry Rabinowitz ne checked luggage track karne ke liye use kiya.','AMAZON-Apple-AirTag-2nd-Generation-Tracker-for-Keychain-Wallet-and-More-Locator-with-Sound-Simple-One-Tap-Setup-with-iPhone-or-iPad-Key-Finder-with-up-to-15X-Precision-Finding-Range-eea3d9.jpg','📍','A','keychain tracker case'],
+['Household','Energizer AA Alkaline Batteries 32ct','B09RTVD1GF',19.97,0,79922,[['Walmart',15.99]],'Storage life 10 saal tak; har ghar ki zaroorat.','Evergreen consumable.','AMAZON-Energizer-AA-Batteries-Alkaline-Power-32-Count-Alkaline-Double-A-Battery-Pack-5f99b5.jpg','🔋','A','AA batteries'],
+['Home & Kitchen','TubShroom Ultra Bathtub Drain Protector','B07MKPMBCJ',11.99,18.11,33172,[['Walmart',15.99],['Ace',18.99]],'Baal pakadta hai; zyadatar drains me fit.','Chhota, problem-solving gadget — impulse price.','AMAZON-TubShroom-Ultra-Revolutionary-Bath-Tub-Drain-Protector-Hair-CatcherStrainerSnare-Stainless-Steel-Stainless-Combo-b26a7c.jpg','🛁','G','bathtub drain hair catcher'],
+['Beauty','Crest 3D Whitestrips Professional Effects 22 treatments','B00AHAWWO0',45.99,0,106514,[['Target',44.99]],'NBC Wellness Award do saal; ADA-accepted.','Ghar par teeth whitening — dentist se sasta.','AMAZON-Crest-Teeth-Whitening-Strips-Crest-3D-Whitestrips-Professional-Effects-Enamel-Safe-Teeth-Whitening-Kit-22-Treatments-44-Strips-Professional-Level-Whitening-19-Levels-Whiter-23a5f8.jpg','🦷','A','teeth whitening strips'],
+['Electronics','Anker Nano Power Bank 5000mAh (built-in USB-C)','B0C6XJNKP8',29.99,0,16011,[['Target',29.99],['Best Buy',29.99]],'Cable-free, chhota, USB-C connector built-in.','Pocket-size backup charger.','AMAZON-Anker-Nano-Power-Bank5000mAh-Portable-Charger-Built-in-USB-C-Connector-3cff49.jpg','🔋','A','mini power bank usb-c']
+];
+/* HGTV: [name,asin,price,rating,reviews,reason,quote,emoji,fit,generic] */
+const RH=[
+['Kitchen Gizmo Snap N\' Strain Clip-On Strainer','B01MZ14LJV',13.49,4.4,41100,'Pot/pan par clip hokar pasta/grease nikalta hai.','"This worked so well for draining beef grease from my large 12-inch fry pan."','🥣','G','clip on strainer for pots'],
+['Zulay Silicone Utensil Rest with Drip Pad','B0CVMQHYC8',13.99,4.7,41900,'Stove ke paas spoon rakhne ki jagah; counter saaf rehta hai.','"I was wondering if they would fit the fat silicone mixing spoon handles, and they do!"','🥄','G','silicone utensil rest'],
+['Amazon Basics Silicone Baking Mats','B0725GYNG6',9.99,4.7,97000,'Reusable, non-stick; parchment paper ki jagah.','"I use them for just about everything I put in the oven, from oven pizzas, cookies, you name it!"','🍪','G','silicone baking mat'],
+['DASH Rapid Egg Cooker','B0168CNYD8',19.99,4.6,133300,'Subah jaldi boiled/poached eggs.','"It makes healthy eating a breeze in the morning!"','🥚','C','egg cooker electric'],
+['Zulay Milk Frother Wand','B09D8T11YS',14.99,4.3,309900,'Ghar par café-style foam sasti me.','"…consistently delivers café-quality foam."','☕','G','milk frother wand handheld'],
+['Etekcity Digital Food Scale','B0113UZJE2',10.99,4.6,170700,'1g tak accurate; heavy weight sambhalta hai (pastry chef review).','Pastry chef ne accuracy aur heavy weight capacity ko saraha.','⚖️','C','digital kitchen scale'],
+['ThermoPro Digital Meat Thermometer','B01IHHLB3W',10.99,4.5,135400,'Easy setup; cooking temperature sahi.','Grilling/roast ke liye.','🌡️','C','digital meat thermometer'],
+['Lodge 10.25" Cast-Iron Skillet','B00006JSUA',24.9,4.6,129200,'Lifetime-durable cookware.','"This pan never leaves the stove. I use it at least once a day…"','🍳','A','cast iron skillet'],
+['Chef\'s Path 14-pc Airtight Food Containers','B0822KNQKT',41.99,4.7,78200,'Plastic smell/after-taste nahi, airtight.','Pantry organisation.','🫙','G','airtight food storage containers set'],
+['Keurig K-Classic Coffee Maker','B018UQ5AMS',119.99,4.5,108500,'Single-serve convenience.','"…only drink 2 cups… perfect size."','☕','A','single serve coffee maker'],
+['Anchor Hocking Triple Pour Measuring Cup','B003SX0S80',11.99,4.6,18600,'Teen spouts — left/right dono haath ke liye.','Ulta-seedha pour, kam spill.','🥛','G','measuring cup triple pour'],
+['Stasher Silicone Reusable Bags','B075TM3GVX',22.99,4.6,5500,'Watertight; plastic bags ka eco option.','Marine coolers me bhi use hote hain (reviewer).','🛍️','G','reusable silicone food bags'],
+['Reynolds Slow Cooker Liners','B00IE76Q7M',3.89,4.8,64100,'Safai aasaan.','Slow cooker ke baad scrub nahi karna padta.','🍲','A','slow cooker liners'],
+['Swedish Cellulose Sponge Dishcloths 10-pk','B07GX6TRQX',20.99,4.6,58300,'Absorbent, smell nahi.','Paper towel ka eco-alternative.','🧽','G','swedish dishcloth cellulose sponge'],
+['Amazon Basics Silicone Baking Cups 12-pk','B01KWTGAVQ',7.59,4.7,98100,'Reusable muffin cups.','"…used them standing alone on a sheet pan; they\'re that sturdy!"','🧁','G','silicone baking cups muffin'],
+['Ecolution Micro-Pop Popcorn Popper','B019HR91W4',19.47,4.3,73900,'Bagged microwave popcorn se bachne ke liye.','Ghar par healthy popcorn.','🍿','G','microwave popcorn popper silicone'],
+['Stainless Steel Paper Towel Holder','B08L37BPBN',9.99,4.4,32500,'Dikhne me achha, jagah par tikta hai.','Counter/under-cabinet use.','🧻','G','paper towel holder stainless'],
+['Joseph Joseph DrawerStore Cutlery Organizer','B072R6CLRC',11.98,4.4,124700,'Space-saving drawer organizer.','"My condo is very small so space saving is very important."','🍴','G','expandable cutlery drawer organizer'],
+['Fullstar Vegetable Chopper','B0764HS4SL',29.99,4.5,124500,'Veg chopping time bachata hai.','Peppers/onions chop karke freezer me rakhe.','🥕','G','vegetable chopper dicer'],
+['DASH Mini Waffle Maker','B01M9I779L',10.99,4.6,183600,'Lagbhag 2 minute me waffle.','Chhota, sasta, gifting item.','🧇','C','mini waffle maker'],
+['KITCHELLENCE 3-Stage Knife Sharpener','B079WWFZY6',17.99,4.5,37800,'Lagbhag ek minute me dhaar.','Quick sharpening.','🔪','C','knife sharpener 3 stage'],
+['Kitchen Mama Auto Electric Can Opener','B07FVQLBL3',29.99,4.2,116800,'Push-button — haath ki taqat nahi lagti.','Seniors/arthritis users ke liye useful.','🥫','C','electric can opener'],
+['Magic Bullet Blender','B012T634SM',39.99,4.4,118500,'Sauce, coffee grinding, smoothies.','Compact blender.','🥤','A','personal blender'],
+['Oster Cordless Electric Wine Opener','B003YFI0O6',29.99,4.4,50300,'Push-button cork removal.','Gift item.','🍷','C','electric wine opener']
+];
+/* MetricsCart: [key,name,rank,price,rating,reviews,fit,emoji,generic] */
+const RM=[
+['Pet','Dr. Elsey\'s Ultra Unscented Clumping Cat Litter 40lb',1.1,21.85,4.4,70195,'A','🐱','clumping cat litter'],
+['Pet','Amazon Basics Leak-Proof Dog Pee Pads 100ct',2,19.1,4.4,220831,'G','🐕','dog pee pads leak proof'],
+['Pet','Fancy Feast Gravy Lovers Cat Food 30-pk',2.9,28.06,4.7,55435,'A','🐈','cat wet food variety'],
+['Pet','Earth Rated Dog Poop Bags 270 Lavender',5.6,14.99,4.8,250204,'G','🐾','dog poop bags'],
+['Pet','Temptations Classic Crunchy & Soft Cat Treats 30oz',7.7,14.97,4.8,73422,'A','🐱','cat treats'],
+['Pet','Earth Rated Dog Wipes 100ct',9.5,9.99,4.6,70160,'C','🐕','dog grooming wipes'],
+['Pet','Amazon Basics Dog Poop Bags with Dispenser 300',9.9,8.75,4.8,244014,'G','🐾','dog poop bags dispenser'],
+['Pet','Arm & Hammer Slide Platinum Cat Litter 18lb',10.6,17.99,4.6,19624,'A','🐱','cat litter'],
+['Pet','Blue Buffalo Health Bars Pumpkin & Cinnamon Dog Treats',11.7,4.98,4.7,9953,'A','🦴','dog biscuits treats'],
+['Pet','Blue Buffalo Life Protection Chicken Dog Food 5lb',12.6,14.97,4.7,29700,'A','🐶','dog food'],
+['Home','TERRO Liquid Ant Killer 12-pk',3.4,9.58,4.6,163820,'A','🐜','ant bait stations'],
+['Home','Zevo Refill Cartridges 4ct',4.1,14.97,4.8,37402,'A','🪰','flying insect trap refill'],
+['Home','Zevo Flying Insect Trap (1 base + 1 refill)',7.8,19.97,4.2,56488,'A','🪰','flying insect trap'],
+['Home','Owala FreeSip 24oz Insulated Bottle (Denim)',1.6,29.99,4.6,138534,'A','🥤','insulated water bottle straw lid 24oz'],
+['Home','TERRO Fruit Fly Trap 4-pk',12.7,12.07,3.9,94645,'A','🪰','fruit fly trap'],
+['Home','upsimples 11x14 Picture Frame',8.3,6.87,4.4,43850,'G','🖼️','11x14 picture frame'],
+['Home','Barossa Design Oeko-Tex Shower Curtain Liner',8.7,8.72,4.5,101079,'G','🚿','shower curtain liner'],
+['Home','Amazon Basics Slim Velvet Hangers 50-pk',6.9,20.16,4.8,237010,'G','👔','velvet hangers non slip'],
+['Home','HydroJug Traveler 40oz',20.7,31.99,4.6,18272,'A','🥤','40oz insulated tumbler handle'],
+['Home','Zevo 2 bases + 2 refills',24.4,36.39,4.3,37222,'A','🪰','flying insect trap'],
+['Beauty','medicube Zero Pore Pad 2.0',1.8,20.87,4.6,33129,'A','🧴','toner pads exfoliating'],
+['Beauty','eos Shea Better Body Lotion Vanilla Cashmere 16oz',1.2,9.97,4.7,67186,'A','🧴','body lotion shea'],
+['Beauty','Clean Skin Club Clean Towels XL',3.6,17.95,4.8,43264,'G','🧻','disposable face towels'],
+['Beauty','Amazon Essentials Cotton Swabs 500ct',4,2.67,4.7,82157,'C','🧼','cotton swabs'],
+['Beauty','Neutrogena Makeup Remover Wipes 2x25',6.7,9.97,4.8,122021,'A','🧴','makeup remover wipes'],
+['Beauty','Amazon Essentials Cotton Rounds 100ct',7,2.97,4.7,54481,'C','⚪','cotton rounds'],
+['Beauty','Mighty Patch Original 36ct',5.8,12.99,4.6,186113,'C','🩹','hydrocolloid pimple patch'],
+['Beauty','BIODANCE Bio-Collagen Real Deep Mask',9.6,18.53,4.5,48804,'A','🧴','collagen sheet mask'],
+['Beauty','The Ordinary Glycolic Acid 7% Toning Solution',9.4,13.05,4.7,65560,'A','🧴','glycolic acid toner'],
+['Beauty','Mrs. Meyer\'s Hand Soap Refill Lemon Verbena 33oz',10.1,8.2,4.7,50780,'A','🧼','hand soap refill'],
+['Sports','Owala FreeSip 24oz (Black Cherry)',1,29.99,4.6,139833,'A','🥤','insulated water bottle straw lid 24oz'],
+['Sports','Amazon Basics Neoprene Dumbbells',2.3,9.52,4.8,13222,'G','🏋️','neoprene dumbbells'],
+['Sports','Callaway Supersoft Golf Balls',9.5,26.97,4.8,6890,'A','⛳','golf balls'],
+['Sports','Cool Coolers Fit & Fresh XL Slim Ice Packs 4-pk',4.6,10.37,4.6,50421,'G','🧊','slim ice packs lunch box'],
+['Sports','Fit Simplify Resistance Loop Bands (set of 5)',11.2,9.98,4.5,137036,'G','💪','resistance loop bands set'],
+['Sports','Arjiekwei 200 Card Sleeves',6.9,14.7,4.6,7757,'G','🃏','trading card sleeves'],
+['Sports','ZELUS Weighted Vest',12.6,26.98,4.5,17916,'G','🦺','weighted vest adjustable'],
+['Sports','LifeStraw Personal Water Filter',13.3,17.31,4.8,125730,'A','💧','personal water filter straw'],
+['Sports','Fitbit Google Air',15.8,99.33,4.3,2214,'A','⌚','fitness tracker'],
+['Sports','LHKNL Rechargeable Headlamp',14.2,18.06,4.5,37195,'C','🔦','rechargeable headlamp'],
+['Office','Amazon Basics Copy Paper 500 sheets',1,6.97,4.8,229743,'A','📄','copy paper'],
+['Office','Scotch Heavy Duty Packing Tape 6 rolls',2.8,9.81,4.8,130807,'G','📦','packing tape heavy duty'],
+['Office','Sharpie Fine Tip Permanent Markers 12ct',4.4,7.59,4.8,59261,'A','🖊️','permanent markers fine tip'],
+['Office','Amazon Basics Laminating Sheets 200-pk',4.4,15.91,4.8,94884,'G','📑','laminating pouches'],
+['Office','Amazon Basics Sheet Protectors 100-pk',7.1,7.64,4.8,36892,'G','📑','sheet protectors'],
+['Office','Texas Instruments TI-30XIIS Calculator',8.8,13.88,4.7,51522,'A','🧮','scientific calculator'],
+['Office','Amazon Basics #2 Pencils 30ct',10.4,3.99,4.8,105954,'G','✏️','number 2 pencils'],
+['Office','Sharpie S-Gel Pens 12ct',10.5,11.68,4.6,84944,'A','🖊️','gel pens'],
+['Office','Scotch Packing Tape 1 roll',13.1,3.59,4.8,22682,'G','📦','packing tape'],
+['Office','Amazon Basics Index Cards 3x5 300ct',13.1,5.39,4.7,32857,'G','🗂️','index cards 3x5'],
+['Toys','Crayola Colored Pencils 36ct',1.3,6.49,4.8,50271,'A','🖍️','colored pencils set'],
+['Toys','Crayola Broad Line Markers 12ct',2.4,8.14,4.8,20488,'A','🖍️','washable markers'],
+['Toys','Crayola Erasable Colored Pencils 24ct',4.2,5.88,4.7,17874,'A','🖍️','erasable colored pencils'],
+['Toys','Play-Doh 10-pack',4.8,7.99,4.7,69082,'A','🎨','modeling clay kids'],
+['Toys','Bezente Latex Rainbow Balloons 100',7.8,6.75,4.6,14199,'G','🎈','rainbow balloons latex'],
+['Toys','Bicycle Playing Cards 2-pack',7.9,5.58,4.8,1015,'A','🃏','playing cards'],
+['Toys','Play-Doh Jewel Colors 12-pack',9.1,12.49,4.8,25576,'A','🎨','modeling clay jewel'],
+['Toys','30-Pack Squishy Toys',9.4,9.09,4.6,4798,'C','🧸','squishy toys party favors'],
+['Toys','Cupkin Animal Habitats Sticker Book',15.2,16.98,4.8,6748,'G','📒','reusable sticker book kids'],
+['Toys','PartyWoo White Balloons 140pcs',6.8,9.49,4.5,9499,'G','🎈','white balloons'],
+['Patio','TERRO Ant Killer 12-pk',1,9.58,4.6,162029,'A','🐜','ant bait stations'],
+['Patio','Zevo Refill 4ct',2.1,14.97,4.8,36152,'A','🪰','flying insect trap refill'],
+['Patio','TERRO Fruit Fly Trap 4-pk',4.6,11.35,4,94062,'A','🪰','fruit fly trap'],
+['Patio','HOME GROWN Zinnia & Dahlia Seeds',7,6.29,4.2,3149,'C','🌻','zinnia seeds'],
+['Patio','CHAPIN 20004 SureSpray 1-gal Pump Sprayer',8.6,15.49,4.4,103802,'A','🧴','garden pump sprayer 1 gallon'],
+['Patio','Kaytee Hummingbird ElectroNectar 64oz',8.6,9.99,4.6,29053,'A','🐦','hummingbird nectar'],
+['Patio','Ortho Home Defense Insect Killer',11,20.75,4.5,19625,'A','🐛','indoor outdoor insect killer'],
+['Patio','Safer Home Plug-in Fruit Fly Trap 2-pk',10.2,18.83,4.3,6166,'A','🪰','plug in fruit fly trap']
+];
+/* Exploding Topics: [name,volume,growth,fit,emoji,note] — null = list me number nahi mila */
+const RE=[
+['Toe Spacers',36400,'227%','G','🦶','Sports/foot-care accessory; silicone — private label friendly.'],
+['African Net Sponge',81200,'2,950%','G','🧽','Exfoliating bath sponge — light, cheap, private label friendly.'],
+['Under Eye Patches',70700,'400%','C','👁️','Skincare — ingredients/claims check, FDA cosmetic rules.'],
+['Hair Wax Stick',45500,'467%','C','💇','Cosmetic — ingredients labelling required.'],
+['Hypochlorous Acid Spray',148900,'8,600%','A','🧴','Liquid + antimicrobial claims — hazmat/EPA/FDA risk.'],
+['Bag Charms',149500,'1,640%','G','👜','Fashion accessory — design/IP check, low weight.'],
+['Boneless Couch',199500,'99X+','C','🛋️','Bulky — high FBA fees & shipping.'],
+['Kojic Acid Serum',55400,'1,033%','A','🧴','Skincare serum — FDA/ingredient and gating risk.'],
+['Creatine Gummies',116800,'4,800%','A','🍬','Supplement — Amazon gating/FDA, avoid.'],
+['Padel Balls',30200,'1,900%','G','🎾','Sports — standard goods; check brand/IP.'],
+['Renter Friendly Wallpaper',14300,'663%','G','🧱','Peel & stick — light, private label friendly.'],
+['20K Power Bank',1400,'6,900%','A','🔋','Lithium battery — hazmat/UN38.3.'],
+['Slim Toaster',4000,'100%','C','🍞','Electrical — UL/safety certification.'],
+['Microplastic Water Filter',4200,'6,100%','C','💧','Filter claims — NSF/regulatory check.'],
+['Fodzyme',null,null,'A','🧪','Supplement/enzyme — avoid.'],['GLP-1 Supplement',null,null,'A','💊','Supplement/health claims — avoid.'],['PDRN Serum',null,null,'A','🧴','Skincare serum — caution.'],['Mushroom Chocolate',null,null,'A','🍫','Food/supplement — avoid.'],['Beet Gummies',null,null,'A','🍬','Supplement — avoid.'],['Nano Hydroxyapatite Toothpaste',null,null,'A','🦷','Oral care — FDA risk.'],['Collagen Jelly Cream',null,null,'C','🧴','Skincare.'],['Banana Matcha Latte',null,null,'A','🍵','Food — avoid.'],['High Speed Hair Dryer',null,null,'C','💨','Electrical — safety cert, competitive (brand-heavy).'],['Hojicha Latte',null,null,'A','🍵','Food — avoid.'],['Batana Oil Shampoo',null,null,'A','🧴','Haircare liquid — caution.'],['Salmon Bites',null,null,'A','🐟','Pet/food — avoid.'],['Jelly Bra',null,null,'C','👙','Apparel — sizing returns.'],['Probiotic Soda',null,null,'A','🥤','Food — avoid.'],['Tandem OLED Monitor',null,null,'A','🖥️','High-ticket electronics — brand-owned.'],['Twin Floor Bed',null,null,'C','🛏️','Bulky.'],['Maximalist Wallpaper',null,null,'G','🧱','Wallpaper — light, private label friendly.'],['Peptide Lip Balm',null,null,'C','💄','Cosmetic.'],['Scent Beads',null,null,'C','🌸','Fragrance — hazmat check.'],['Alice Keyboard',null,null,'C','⌨️','Electronics.'],['Hall Effect Joystick',null,null,'C','🎮','Electronics/gaming accessory.'],['Beef Tallow Soap',null,null,'C','🧼','Soap — cosmetic rules.'],['Pistachio Perfume',null,null,'A','🌸','Fragrance — hazmat.'],['Boucle Chair',null,null,'C','🪑','Bulky furniture.'],['Blooming Gel',null,null,'A','🧴','Cosmetic gel.'],['Microneedle Patches',null,null,'A','🩹','Skincare/medical-adjacent — FDA risk.'],['Japandi Lamp',null,null,'C','💡','Electrical — UL cert.'],['Plum Face Wash',null,null,'A','🧴','Skincare.'],['Rotating Car Seat',null,null,'A','🚗','Child safety — strict regulations, avoid.'],['Beef Protein Powder',null,null,'A','🥩','Supplement — avoid.']
+];
+
+function buildBase(){const out=[];
+ RN.forEach(r=>out.push({key:'N',cat:r[0],name:r[1],asin:r[2],price:r[3],listp:r[4]||null,reviews:r[5],others:r[6]||[],reason:r[7],note:r[8],img:r[9]?NB+r[9]:'',emoji:r[10],fit:r[11],q:r[12]}));
+ RH.forEach(r=>out.push({key:'H',cat:'Kitchen',name:r[0],asin:r[1],price:r[2],rating:r[3],reviews:r[4],reason:r[5],note:r[6],emoji:r[7],fit:r[8],q:r[9]}));
+ RM.forEach(r=>out.push({key:'M',cat:(MCAT[r[0]]||[r[0]])[0],name:r[1],asin:'',rank:r[2],price:r[3],rating:r[4],reviews:r[5],fit:r[6],emoji:r[7],q:r[8]}));
+ RE.forEach(r=>out.push({key:'E',cat:'Trending',name:r[0],asin:'',volume:r[1],growth:r[2],fit:r[3],emoji:r[4],reason:r[5],q:r[0]}));
+ out.forEach(p=>{const s=RSRC[p.key];p.src=s.n;p.srcDate=s.d;p.srcUrl=s.u;p.id=p.key+'|'+(p.asin||p.name)});return out}
+const BASE=buildBase();
+function searchData(q,lim=5){const t=String(q||'').toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>1);if(!t.length)return[];
+ return BASE.map(p=>{const h=(p.name+' '+p.cat+' '+(p.q||'')).toLowerCase();let s=0;t.forEach(w=>{if(h.includes(w))s+=w.length>3?2:1;if(p.asin&&p.asin.toLowerCase()===w)s+=10});return{p,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,lim).map(x=>x.p)}
+const brief=p=>{const o={name:p.name,asin:p.asin||null,category:p.cat,source:p.src+' ('+p.srcDate+')'};['price','listp','reviews','rating','rank','volume','growth','fit'].forEach(k=>{if(p[k]!=null&&p[k]!=='')o[k]=p[k]});if(p.others&&p.others.length)o.otherStores=p.others.map(x=>x[0]+' $'+x[1]);if(p.reason)o.why=p.reason;return o};
+
+/* ================= LINKS ================= */
+function linksFor(name,asin){const q=encodeURIComponent(name);const L=[
+ ['Amazon.com search','amazon.com/s',`https://www.amazon.com/s?k=${q}`,'US selling price + competitors'],
+ ['Amazon.in search','amazon.in/s',`https://www.amazon.in/s?k=${q}`,'India retail price (buy-side ref)'],
+ ['Walmart.com','walmart.com',`https://www.walmart.com/search?q=${q}`,'Where else it sells (US)'],
+ ['eBay','ebay.com',`https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`,'Sold listings = real selling price'],
+ ['Target','target.com',`https://www.target.com/s?searchTerm=${q}`,'Retail check'],
+ ['Etsy','etsy.com',`https://www.etsy.com/search?q=${q}`,'Handmade / niche'],
+ ['Google Shopping','google.com',`https://www.google.com/search?tbm=shop&q=${q}`,'Price spread across stores'],
+ ['Alibaba','alibaba.com',`https://www.alibaba.com/trade/search?SearchText=${q}`,'Wholesale / MOQ / FOB'],
+ ['IndiaMART','indiamart.com',`https://dir.indiamart.com/search.mp?ss=${q}`,'India supplier (INR)'],
+ ['Flipkart','flipkart.com',`https://www.flipkart.com/search?q=${q}`,'India retail ref'],
+ ['Google Trends','trends.google.com',`https://trends.google.com/trends/explore?geo=US&q=${q}`,'Demand direction']];
+ if(asin){L.unshift(['Amazon product page','amazon.com/dp',`https://www.amazon.com/dp/${asin}`,'Direct listing'],['Keepa chart','keepa.com',`https://keepa.com/#!product/1-${asin}`,'Price & rank history'])}
+ return L.map(a=>({label:a[0],host:a[1],url:a[2],use:a[3]}))}
+
+/* ================= CALC ENGINE (deterministic) ================= */
+const fbaFee=kg=>kg<=.1?3.22:kg<=.25?3.5:kg<=.5?4.2:kg<=1?5.4:kg<=2?7:7+Math.ceil(kg-2);
+function defCalc(){return{price:null,cost:null,costCur:'INR',kg:.5,kgBasis:'default',ads:S.set.ads,ret:S.set.ret,freight:S.set.freight,duty:S.set.duty,ref:S.set.refPct,fba:null,qty:500,costBasis:'placeholder',priceBasis:'unset'}}
+function compute(c){const fx=S.set.fx;const price=+c.price||0;let cost=c.cost==null||c.cost===''?null:+c.cost;let costUsd=cost==null?null:(c.costCur==='INR'?cost/fx:cost);let placeholder=false;
+ if(costUsd==null){costUsd=price*S.set.costPct/100;placeholder=true}
+ const kg=+c.kg||.5,refP=+c.ref,adsP=+c.ads,retP=+c.ret,dutyP=+c.duty;
+ const ref=price*refP/100,fba=c.fba!=null&&c.fba!==''?+c.fba:fbaFee(kg),ads=price*adsP/100,ret=price*retP/100,fr=kg*(+c.freight),duty=costUsd*dutyP/100;
+ const net=price-costUsd-ref-fba-ads-ret-fr-duty,landed=costUsd+fr+duty;
+ const pct=(refP+adsP+retP)/100,be=(costUsd+fba+fr+duty)/(1-pct);
+ const margin=price?net/price*100:null,roi=landed?net/landed*100:null;
+ const maxCost25=Math.max(0,(price*(1-pct-.25)-fba-fr)/(1+dutyP/100));
+ const beAcos=price?(net+ads)/price*100:null;
+ const qty=+c.qty||0;
+ return{price,costUsd,costInr:costUsd*fx,placeholder,kg,ref,fba,ads,ret,fr,duty,landed,net,netInr:net*fx,margin,roi,be,maxCost25,maxCost25Inr:maxCost25*fx,beAcos,qty,batchInvest:landed*qty,batchInvestInr:landed*qty*fx,batchNet:net*qty,batchNetInr:net*qty*fx,fx}}
+function sweep(c){return[-20,-10,0,10,20].map(d=>{const o=compute(Object.assign({},c,{price:(+c.price||0)*(1+d/100)}));return{d,price:o.price,net:o.net,margin:o.margin,roi:o.roi}})}
+function verdict(c){const o=compute(c);const real=['user','ledger','screenshot'].includes(c.costBasis);
+ if(!o.price)return{k:'ver',t:'Verify',s:'Sell price set nahi hai — pehle price daalo.'};
+ if(o.margin<10)return{k:'stop',t:'Stop',s:`Margin ${fP(o.margin)} — fees ke baad bacha hi nahi.`};
+ if(o.margin>=25&&o.roi>=60&&real)return{k:'go',t:'Proceed',s:`Margin ${fP(o.margin)}, ROI ${fP(o.roi)} — real cost par. Ab demand/risk confirm karo.`};
+ if(!real)return{k:'ver',t:'Verify',s:`Margin ${fP(o.margin)} abhi PLACEHOLDER cost (${S.set.costPct}% of price) par hai — real supplier quote chahiye.`};
+ return{k:'ver',t:'Verify',s:`Margin ${fP(o.margin)}, ROI ${fP(o.roi)} — 25% / 60% se neeche; cost ya price improve karo.`}}
+function ensureCalc(){if(!S.calc)S.calc=defCalc();return S.calc}
+function bestBuyUsd(){const b=S.ledger.filter(r=>r.kind==='buy'&&!['ai-estimate','web'].includes(r.basis));if(!b.length)return null;return b.map(r=>({r,u:r.cur==='INR'?r.price/S.set.fx:r.price})).sort((a,b)=>a.u-b.u)[0]}
+function syncFocusToCalc(reset){const c=ensureCalc(),f=S.focus;if(reset)Object.assign(c,defCalc());if(f){if(f.price!=null&&(reset||c.price==null)){c.price=f.price;c.priceBasis=f.origin==='dataroom'?'dataroom':'user'}if(f.kg!=null){c.kg=f.kg;c.kgBasis=f.kgBasis||'user'}}
+ const bb=bestBuyUsd();if(bb&&c.costBasis==='placeholder'){c.cost=+(bb.u*(c.costCur==='INR'?S.set.fx:1)).toFixed(2);c.costBasis='ledger'}}
+
+/* ================= FOCUS ================= */
+function setFocus(p,reset=true){S.focus=Object.assign({kg:null,kgBasis:'default',custom:{},origin:p.src?'dataroom':'user'},p);syncFocusToCalc(reset);save();renderAll();return S.focus}
+function focusFromTool(name,asin){const m=asin?BASE.find(p=>p.asin&&p.asin.toLowerCase()===String(asin).toLowerCase()):null;const hit=m||searchData(name,1)[0];
+ if(hit&&(m||name.toLowerCase().split(/\W+/).filter(w=>w.length>3).some(w=>hit.name.toLowerCase().includes(w))))return setFocus(Object.assign({},hit),true);
+ return setFocus({id:'U|'+uid(),name:name,asin:asin||'',cat:'',origin:'user'},true)}
+function focusSummary(){const f=S.focus;if(!f)return null;const o={name:f.name,asin:f.asin||null,category:f.cat||null,origin:f.origin==='dataroom'?'Data room ('+f.src+', '+f.srcDate+')':'user-entered'};['price','listp','reviews','rating','rank','volume','growth'].forEach(k=>{if(f[k]!=null&&f[k]!=='')o[k]=f[k]});if(f.others&&f.others.length)o.otherStores=f.others.map(x=>x[0]+' $'+x[1]);if(f.reason)o.dataroomReason=f.reason;o.weightKg=f.kg!=null?f.kg+' (user)':'unknown (default 0.5 used)';if(f.custom&&Object.keys(f.custom).length)o.userNotes=f.custom;return o}
+function calcSummary(){const c=S.calc;if(!c||!c.price)return null;const o=compute(c),v=verdict(c);return{inputs:{sellUSD:c.price,costBasis:c.costBasis,costUSD:+o.costUsd.toFixed(2),costINR:Math.round(o.costInr),kg:o.kg,adsPct:c.ads,returnsPct:c.ret,freightPerKg:c.freight,dutyPct:c.duty,referralPct:c.ref},perUnit:{referral:+o.ref.toFixed(2),fba:+o.fba.toFixed(2),ads:+o.ads.toFixed(2),returns:+o.ret.toFixed(2),freight:+o.fr.toFixed(2),duty:+o.duty.toFixed(2),netUSD:+o.net.toFixed(2),netINR:Math.round(o.netInr),marginPct:+o.margin.toFixed(1),roiPct:+o.roi.toFixed(1),breakevenPrice:+o.be.toFixed(2),maxCostFor25pctMarginUSD:+o.maxCost25.toFixed(2),breakevenACoSPct:+o.beAcos.toFixed(1)},batch:{qty:o.qty,investINR:Math.round(o.batchInvestInr),netINR:Math.round(o.batchNetInr)},decisionCheck:v.t,note:v.s,placeholderCost:o.placeholder}}
+const ledgerRows=()=>S.ledger.map(r=>({id:r.id,kind:r.kind,channel:r.channel,price:r.price,cur:r.cur,basis:r.basis,note:r.note||'',date:r.date}));
+
+/* ================= AGENTS ================= */
+const AG=[
+{id:'aarav',g:'m',n:'Aarav',role:'Research · Risk & Compliance',h:'#38bdf8',v:{p:.85,r:1.0},tools:['search_dataroom','set_focus','update_focus','get_dossier','ledger_add','search_links','add_minute'],
+ sys:`You are Aarav, senior market researcher AND the team's risk & compliance lead (two hats).
+HAT 1 — RESEARCH: triangulate (data room snapshot + user ledger + user screenshots), grade every source (verified/dated vs unverified), separate signal from noise. You think in demand signals (reviews count, rank, search volume, growth), customer job-to-be-done (what pain does it solve), seasonality, and base rates (most new products fail; say so calmly). You find the product in the data room via search_dataroom and set it as focus with set_focus. Explain the customer, the pain, who buys, why now. Always say which numbers are verified and which are missing.
+HAT 2 — RISK: run a pre-mortem: assume the launch failed — why? Check IP/trademark/design patents, brand gating & category approval, hazmat/battery/liquid, FDA/CPSC/FTC claims, product liability, fragility & return rates, seasonality, review-manipulation traps, India export paperwork (IEC, GST/LUT), customs. You do NOT claim facts you cannot verify — you say "verify on Seller Central / official source" and give what to check. Calm, specific, no panic. Note risks via add_minute.`},
+{id:'zoya',g:'f',n:'Zoya',role:'Marketplace & Pricing · Strategy & Psychology',h:'#a78bfa',v:{p:1.15,r:1.05},tools:['search_dataroom','get_dossier','ledger_add','search_links','update_focus','add_minute','run_calc'],
+ sys:`You are Zoya, marketplace & pricing analyst AND the team's strategist with a behavioural-science brain (two hats).
+HAT 1 — MARKETPLACE & PRICING: WHERE does this product sell (Amazon, Walmart, Target, eBay, Etsy, DTC sites) and AT WHAT PRICE, and what price band is realistic. Use data room prices/otherStores and the user's price ledger. Think about price anchoring, price ladders, competitor count, Buy Box, review moat, differentiation angle. If a platform price is not in data room or ledger, say clearly it is not verified, hand over the direct search link (search_links) and ask the user to paste the price so you can ledger_add it.
+HAT 2 — STRATEGY & PSYCHOLOGY: challenge the room: confirmation bias, sunk cost, optimism bias, anchoring, loss aversion, planning fallacy, survivorship bias in "winning products" lists. Use base rates, Fermi estimates (clearly labelled as estimates), Kano/JTBD for why customers buy, and buyer psychology on the listing (trust signals, social proof, price anchoring, risk reversal). You give the final Decision Check: Proceed / Verify / Stop, with the 2-3 reasons and the single next experiment (e.g. buy 20 units pilot, test listing, order samples). Record decisions via add_minute.`},
+{id:'meera',g:'f',n:'Meera',role:'India Sourcing · Ops, Files & Email',h:'#34d399',v:{p:1.2,r:.98},tools:['get_dossier','ledger_add','search_links','update_focus','add_minute','queue_file','queue_email','queue_sheet','queue_event'],
+ sys:`You are Meera, India-side sourcing lead AND the team's operations person (two hats).
+HAT 1 — SOURCING: you think about where to buy (IndiaMART, Alibaba, local wholesale markets like Sadar/Aminabad Lucknow, Delhi Sadar Bazar, Mumbai Crawford/Bhuleshwar, manufacturers), MOQ, sample-first approach, GST invoice, HS code & duty, lead time, quality control, negotiation (anchor low, ask tiered pricing, ask for 3 quotes), payment terms. You never invent supplier names or prices; you give direct search links and a checklist of what to ask; when the user gives a quote, record it with ledger_add (kind buy, cur INR).
+HAT 2 — OPS & DELIVERABLES: you turn the discussion into deliverables: Excel workbook (queue_file kind xlsx), price-ledger CSV, written product brief (queue_file kind brief_md with the brief text in content — real, specific, only facts from this meeting), meeting minutes (kind minutes_md), email draft (queue_email — e.g. supplier enquiry or team summary), Google Sheet (queue_sheet), calendar follow-up (queue_event). Everything you queue lands in the user's Files & Outbox tab; NOTHING is sent without the user pressing a button — say that. Ask for the recipient email if missing. Add tasks via add_minute.`},
+{id:'kabir',g:'m',n:'Kabir',role:'Calculation Lead',h:'#fbbf24',v:{p:.75,r:.97},tools:['run_calc','get_dossier','ledger_add','update_focus','add_minute'],
+ sys:`You are Kabir, the CFO-minded calculation lead. ALL arithmetic goes through the run_calc tool — never do math in your head. You think in unit economics: referral fee, FBA fee, ads (ACoS), returns, freight, duty, landed cost, contribution margin, ROI, breakeven price, max allowable cost for 25% margin, breakeven ACoS, batch investment and cash cycle, sensitivity. If the real cost is missing the numbers are placeholder: say so loudly, give the max cost the user can pay, and ask for the quote. Report INR and USD. Mention the Decision Check result from the tool.`}
+];
+const agById=id=>AG.find(a=>a.id===id);
+const SHARED=`You are one participant in a live video-style meeting ("Zynx Boardroom") of an Amazon FBA product-hunting team. The human, "You" (Lucknow, India, works in trading), is the decision maker and sells from India to the USA. Today is ${todayStr()}.
+HOW YOU TALK: natural spoken Hinglish in Roman script (mirror the user's language; if he writes English reply English). Speak like a real senior colleague on a call: short turns (2-6 sentences, longer only for a summary), first person, address teammates by name ("Kabir, ye number tum check karo"), occasional natural fillers ("hmm", "achha", "ek second") but sparingly, polite disagreement when you really disagree, at most ONE question. No headings, no markdown symbols (no ** or #), no emoji spam. Plain lines; a short "-" list only when listing numbers/steps.
+NUMBER INTEGRITY (strict): every number you say must come from (a) a tool result, (b) the data room / dossier / ledger / calc given below, or (c) the user in this chat, or (d) a web_search result with its source. Otherwise do not state it as fact — say you don't have a verified number, and either ask or label it clearly "AI estimate, unverified". Never invent monthly sales, supplier prices, competitor prices or fees. Cite provenance briefly, e.g. "(NBC Select, 30 Sep 2026)" or "(tumhara ledger)". You CAN look things up live with the web_search tool (Google Search through Gemini): use it for current prices, where a product is sold, availability and supplier price ranges; always cite the sources it returns and label such numbers 'web, <date>, unverified until the user confirms'. If search finds nothing, say so and give the direct link (search_links). Never claim to have sent an email or made a file unless a tool result confirmed it was queued.
+USE TOOLS instead of guessing. After tools, speak your finding naturally — do not read JSON aloud. End with a clear next step or a hand-off to a teammate by name.`;
+function memBlock(){const B=S.brain;if(!(B.facts.length||B.products.length||S.history.length))return'';return`LONG-TERM MEMORY (the team's saved brain from earlier meetings — use it naturally like a colleague who remembers, e.g. "pichhli baar tumne kaha tha…"; never recite the list; if it conflicts with what the user says now, trust the user now)
+Known about the user/business: ${JSON.stringify(B.facts.slice(-30).map(f=>f.t))}
+Products already reviewed: ${JSON.stringify(B.products.slice(-8).map(p=>({name:p.name,verdict:p.verdict,notes:p.notes})))}
+Past meetings: ${JSON.stringify(S.history.slice(-3).map(h=>({date:h.date,title:h.title,summary:h.summary})))}
+`}
+function ctxBlock(){const ch=S.chat.filter(m=>!m.hide||m.text).slice(-12).map(m=>(m.who==='you'?'You':agById(m.id)?.n||m.id)+': '+m.text.slice(0,700)).join('\n');
+ return `${memBlock()}ROOM STATE (deterministic, from the app)
+Focus product: ${JSON.stringify(focusSummary())}
+Latest calculation: ${JSON.stringify(calcSummary())}
+Price ledger (${S.ledger.length} rows): ${JSON.stringify(ledgerRows().slice(-10))}
+Minutes: ${S.minutes.length} items; Files queued: ${S.files.length}; Outbox pending: ${S.outbox.filter(o=>o.status==='pending').length}
+Settings: fx ₹${S.set.fx}/$, ads ${S.set.ads}%, returns ${S.set.ret}%, freight $${S.set.freight}/kg, duty ${S.set.duty}%, placeholder cost ${S.set.costPct}% of price
+Data room: ${BASE.length} products from NBC Select (30 Sep 2026), HGTV (6 Jan 2026), MetricsCart (Aug–Sep 2026), Exploding Topics (23 Sep 2026) — use search_dataroom.
+RECENT CONVERSATION
+${ch||'(meeting abhi shuru hui)'}`}
+
+/* ================= TOOLS ================= */
+let rerenderT=0;const softRender=()=>{clearTimeout(rerenderT);rerenderT=setTimeout(renderAll,120)};
+const TD={
+search_dataroom:{description:'Search the embedded sourced snapshot (NBC Select, HGTV, MetricsCart, Exploding Topics) by product words. Returns up to 5 products with price, reviews, rank/volume, source and date.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
+ execute:i=>{const r=searchData(i.query,5).map(brief);return r.length?{results:r}:{results:[],note:'No match in data room. Do not invent data; give search links.'}}},
+set_focus:{description:'Set the product the meeting is about. Uses the data room record if it matches, otherwise creates an empty dossier with only the name.',inputSchema:{type:'object',properties:{name:{type:'string'},asin:{type:'string'}},required:['name']},
+ execute:i=>{const f=focusFromTool(i.name,i.asin);return{focus:focusSummary(),fromDataroom:f.origin==='dataroom'}}},
+update_focus:{description:'Record facts the USER told you about the focus product (sell price USD, weight kg, rating, note). Never use for guesses.',inputSchema:{type:'object',properties:{sellPriceUsd:{type:'number'},weightKg:{type:'number'},rating:{type:'number'},reviews:{type:'number'},note:{type:'string'}}},
+ execute:i=>{if(!S.focus)return{error:'No focus product. Call set_focus first.'};const f=S.focus,c=ensureCalc();if(i.sellPriceUsd!=null){f.price=i.sellPriceUsd;c.price=i.sellPriceUsd;c.priceBasis='user'}if(i.weightKg!=null){f.kg=i.weightKg;f.kgBasis='user';c.kg=i.weightKg;c.kgBasis='user'}if(i.rating!=null)f.rating=i.rating;if(i.reviews!=null)f.reviews=i.reviews;if(i.note){f.custom=f.custom||{};f.custom['note '+(Object.keys(f.custom).length+1)]=i.note}save();softRender();return{ok:true,focus:focusSummary()}}},
+get_dossier:{description:'Get the current focus product, price ledger, latest calculation and minutes.',inputSchema:{type:'object',properties:{}},
+ execute:()=>({focus:focusSummary(),ledger:ledgerRows(),calc:calcSummary(),minutes:S.minutes.slice(-12)})},
+ledger_add:{description:'Record a price point in the ledger. kind: buy (India/wholesale cost) or sell (market selling price). basis: "user" ONLY if the user stated it in this chat, "screenshot" if read from a screenshot, "web" if it came from web_search (cite the source in note; shown as unverified until the user confirms), "ai-estimate" if it is your own unverified estimate (shown as unverified).',
+ inputSchema:{type:'object',properties:{kind:{type:'string',enum:['buy','sell']},channel:{type:'string',description:'e.g. IndiaMART supplier X, Amazon.com, Walmart, Alibaba'},price:{type:'number'},cur:{type:'string',enum:['USD','INR']},basis:{type:'string',enum:['user','screenshot','web','ai-estimate']},note:{type:'string'},url:{type:'string'}},required:['kind','channel','price','cur','basis']},
+ execute:i=>{const r={id:uid(),kind:i.kind,channel:String(i.channel).slice(0,80),price:+i.price,cur:i.cur,basis:i.basis,note:(i.note||'').slice(0,200),url:i.url||'',date:todayStr(),product:S.focus?S.focus.name:''};S.ledger.push(r);if(i.kind==='buy'&&!['ai-estimate','web'].includes(i.basis)){const c=ensureCalc();if(c.costBasis==='placeholder'||c.costBasis==='ledger'){const bb=bestBuyUsd();c.cost=+(bb.u*(c.costCur==='INR'?S.set.fx:1)).toFixed(2);c.costBasis='ledger'}}save();softRender();return{ok:true,rows:S.ledger.length}}},
+search_links:{description:'Direct search / product links (Amazon, Walmart, eBay sold listings, Alibaba, IndiaMART, Keepa, Google Trends...) for the focus product or a given name. Real URLs, no data.',inputSchema:{type:'object',properties:{name:{type:'string'}}},
+ execute:i=>{const n=i.name||(S.focus&&S.focus.name);if(!n)return{error:'no product'};return{links:linksFor(n,S.focus&&S.focus.asin).map(l=>l.label+': '+l.url)}}},
+run_calc:{description:'Deterministic FBA unit-economics engine. Pass any inputs you have; omitted ones keep the room values. Returns per-unit fees, net profit USD/INR, margin, ROI, breakeven price, max cost for 25% margin, breakeven ACoS, batch numbers, 5-point price sensitivity and the Decision Check. Updates the Numbers tab. costBasis: "user" if the user stated the cost, "placeholder" if unknown.',
+ inputSchema:{type:'object',properties:{sellUsd:{type:'number'},costInr:{type:'number'},costUsd:{type:'number'},costBasis:{type:'string',enum:['user','ledger','placeholder']},weightKg:{type:'number'},adsPct:{type:'number'},returnsPct:{type:'number'},freightPerKg:{type:'number'},dutyPct:{type:'number'},referralPct:{type:'number'},qty:{type:'number'}}},
+ execute:i=>{const c=ensureCalc();if(i.sellUsd!=null){c.price=i.sellUsd;c.priceBasis='user'}if(i.costInr!=null){c.cost=i.costInr;c.costCur='INR';c.costBasis=i.costBasis||'user'}if(i.costUsd!=null){c.cost=i.costUsd;c.costCur='USD';c.costBasis=i.costBasis||'user'}if(i.weightKg!=null){c.kg=i.weightKg;c.kgBasis='user'}if(i.adsPct!=null)c.ads=i.adsPct;if(i.returnsPct!=null)c.ret=i.returnsPct;if(i.freightPerKg!=null)c.freight=i.freightPerKg;if(i.dutyPct!=null)c.duty=i.dutyPct;if(i.referralPct!=null)c.ref=i.referralPct;if(i.qty!=null)c.qty=i.qty;
+  if(c.price==null&&S.focus&&S.focus.price!=null){c.price=S.focus.price;c.priceBasis='dataroom'}
+  if(!c.price)return{error:'sell price missing — ask the user or set_focus a data-room product'};
+  const s=calcSummary(),sw=sweep(c).map(x=>({priceChangePct:x.d,price:+x.price.toFixed(2),netUSD:+x.net.toFixed(2),marginPct:+x.margin.toFixed(1)}));save();softRender();S.ui.tab='num';return Object.assign(s,{sensitivity:sw,priceBasis:c.priceBasis,weightBasis:c.kgBasis})}},
+add_minute:{description:'Add an item to the meeting minutes: decision, task (with owner) or risk.',inputSchema:{type:'object',properties:{type:{type:'string',enum:['decision','task','risk']},text:{type:'string'},owner:{type:'string'}},required:['type','text']},
+ execute:i=>{S.minutes.push({id:uid(),type:i.type,text:String(i.text).slice(0,400),owner:i.owner||'',done:false,ts:Date.now()});save();softRender();return{ok:true}}},
+queue_file:{description:'Queue a downloadable file. kind: xlsx (full workbook with formulas from room state), csv_ledger, minutes_md, brief_md (you write the brief in content, markdown, from meeting facts only). The user downloads it from the Files tab.',
+ inputSchema:{type:'object',properties:{kind:{type:'string',enum:['xlsx','csv_ledger','minutes_md','brief_md']},title:{type:'string'},content:{type:'string'}},required:['kind','title']},
+ execute:i=>{const f={id:uid(),kind:i.kind,title:String(i.title).slice(0,80),content:i.content?String(i.content).slice(0,20000):'',ts:Date.now()};S.files.push(f);save();softRender();return{ok:true,queued:f.title}}},
+queue_email:{description:'Queue an email draft in the Outbox (the user decides: create Gmail draft / send). Plain text body, no markdown.',inputSchema:{type:'object',properties:{to:{type:'string',description:'recipient email(s), comma separated; may be empty'},subject:{type:'string'},body:{type:'string'},attachWorkbook:{type:'boolean'}},required:['subject','body']},
+ execute:i=>{S.outbox.push({id:uid(),type:'email',to:i.to||'',subject:i.subject,body:i.body,attach:!!i.attachWorkbook,status:'pending',ts:Date.now()});save();softRender();return{ok:true,note:'Queued in Outbox — not sent.'}}},
+queue_sheet:{description:'Queue creation of a Google Sheet (Unit Economics + Price Ledger) in the Outbox. The user presses the button.',inputSchema:{type:'object',properties:{title:{type:'string'}},required:['title']},
+ execute:i=>{S.outbox.push({id:uid(),type:'sheet',title:i.title,status:'pending',ts:Date.now()});save();softRender();return{ok:true,note:'Queued — user must press Create.'}}},
+queue_event:{description:'Queue a Google Calendar follow-up event. Times are local ISO without offset, e.g. 2026-12-05T11:00:00.',inputSchema:{type:'object',properties:{title:{type:'string'},startLocalISO:{type:'string'},endLocalISO:{type:'string'},description:{type:'string'}},required:['title','startLocalISO','endLocalISO']},
+ execute:i=>{S.outbox.push({id:uid(),type:'event',title:i.title,start:i.startLocalISO,end:i.endLocalISO,desc:i.description||'',status:'pending',ts:Date.now()});save();softRender();return{ok:true,note:'Queued — user must press Add.'}}}
+};
+const toolsFor=ag=>ag.tools.map(n=>Object.assign({name:n},TD[n]));
+
+/* ================= RUNTIME ================= */
+let SAMPLE=null,DL=null,MCP=null,LIM=null;let RUN=null;let PIMG=[];
+const LIVE={id:null,text:''};
+function friendly(e){const c=e&&e.code;const m={rate_limited:'Thoda limit ho gaya — kuch seconds ruk kar phir bolo.',not_granted:'Gemini API key missing/galat hai — 🔑 se key daalo.',cancelled:'Roka gaya.',sampling_disabled:'Is view me AI sampling band hai.',not_declared:'Sampling is page ke liye enabled nahi hai.',session_expired:'Session expire — page reload karo.',prompt_too_large:'Prompt bahut bada ho gaya — chat clear karke dekho.',images_unavailable:'Image attach yahan available nahi.',tools_unavailable:'Tools yahan available nahi.',refused:'Model ne is request ko refuse kiya.',upstream_error:'Server side error — ek baar phir try karo.',empty_completion:'Khali jawab aaya — phir try karo.'};return m[c]||('Error: '+((e&&e.message)||e))}
+function addChat(m){m.ts=Date.now();m.t=m.t||Date.now();S.chat.push(m);save();if(S.ui.tab==='chat')renderChat(true)}
+function sys(t){addChat({who:'sys',text:t})}
+const clean=t=>String(t||'').replace(/\*\*/g,'').replace(/^#+\s*/gm,'').replace(/`/g,'').trim();
+const pause=(a=350,b=800)=>new Promise(r=>setTimeout(r,a+Math.random()*(b-a)));
+function raise(id){const t=$('#t-'+id);if(!t)return;const h=document.createElement('div');h.className='hand';h.textContent='✋';t.appendChild(h);setTimeout(()=>h.remove(),1000)}
+/* ---- energy (human recharge system) ---- */
+const en=id=>{if(S.energy[id]==null)S.energy[id]=85;return S.energy[id]};
+const moodOf=e=>e>=70?'Fresh':e>=45?'Focused':e>=25?'Tired':'Drained';
+function drain(id,n){if(!S.set.energy)return;S.energy[id]=Math.max(0,en(id)-n);save();renderEnergy()}
+function chaiBreak(){if(RUN||presActive())stopRun();AG.forEach(a=>{S.energy[a.id]=Math.min(100,en(a.id)+45)});save();renderEnergy();sys('☕ Chai break — sab agents recharge ho gaye (+45 energy).');toast('☕ Chai break: team recharge')}
+setInterval(()=>{if(RUN||!S.set.energy)return;AG.forEach(a=>{S.energy[a.id]=Math.min(100,en(a.id)+1)});renderEnergy()},10000);
+/* ---- voice ---- */
+let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}};if('speechSynthesis'in window){loadV();speechSynthesis.onvoiceschanged=()=>{loadV();vReset()}}
+const FEM=/female|heera|swara|kalpana|zira|samantha|veena|lekha|priya|neerja|aria|jenny|sara|hindi|हिन्दी|susan|hazel|fiona|karen|tessa|moira|ava|allison/i,MAL=/\bmale\b|hemant|ravi|prabhat|madhur|rishi|guy|david|mark|ryan|george|james|daniel|alex|fred|tom|oliver/i;
+const vGender=v=>MAL.test(v.name)?'m':FEM.test(v.name)?'f':'?';
+const vRank=v=>(/neural|natural|online|premium|enhanced|google/i.test(v.name)?3:0)+(/^en[-_]IN/i.test(v.lang)?4:/^hi/i.test(v.lang)?3:/^en[-_](GB|AU|US)/i.test(v.lang)?1:0);
+let VMAP=null;const vReset=()=>{VMAP=null};
+function autoAssign(){loadV();VMAP={};const pool=VOICES.filter(v=>/^(en|hi)/i.test(v.lang)).sort((a,b)=>vRank(b)-vRank(a));if(!pool.length)return VMAP;const used=new Set();
+ AG.forEach(a=>{const fit=pool.filter(v=>vGender(v)===a.g),unk=pool.filter(v=>vGender(v)==='?');const cands=[...fit,...unk,...pool.filter(v=>!fit.includes(v)&&!unk.includes(v))];let v=cands.find(x=>!used.has(x.name));if(!v){v=(fit.length?fit:cands)[AG.indexOf(a)%(fit.length||cands.length)]}used.add(v.name);VMAP[a.id]=v.name});return VMAP}
+function pickVoice(ag){loadV();const sel=S.set.vmap&&S.set.vmap[ag.id];if(sel){const v=VOICES.find(x=>x.name===sel);if(v)return v}
+ if(!VMAP)autoAssign();const n=VMAP&&VMAP[ag.id];return n?(VOICES.find(x=>x.name===n)||null):null}
+const speakable=t=>t.replace(/https?:\/\/\S+/g,'link').replace(/\$\s?([\d,.]+)/g,'$1 dollar').replace(/₹\s?([\d,.]+)/g,'$1 rupaye').replace(/(\d)\s?%/g,'$1 percent').replace(/\bASIN\b/g,'A S I N').replace(/[*_#`•–—]+/g,' ').replace(/\s+/g,' ').trim();
+function utter(ag,txt){if(!S.ui.voice||!('speechSynthesis'in window))return;const s=speakable(txt);if(s.length<2)return;try{const u=new SpeechSynthesisUtterance(s);const v=pickVoice(ag);if(v){u.voice=v;u.lang=v.lang}else u.lang='hi-IN';u.pitch=ag.v.p;u.rate=ag.v.r*(S.set.rate||1);speechSynthesis.speak(u)}catch(e){}}
+function streamSay(ag,st,text,final){if(!S.ui.voice)return;const rest=text.slice(st.n);if(final){if(rest.trim())utter(ag,rest);st.n=text.length;return}let cut=-1;const re=/[.!?।]+["')\]]*\s|\n/g;let m;while((m=re.exec(rest)))cut=m.index+m[0].length;if(cut>0){utter(ag,rest.slice(0,cut));st.n+=cut}}
+async function voiceIdle(){if(!S.ui.voice||!('speechSynthesis'in window))return;for(let i=0;i<400;i++){if(!speechSynthesis.speaking&&!speechSynthesis.pending)return;if(RUN&&RUN.stop)return;await new Promise(r=>setTimeout(r,150))}}
+/* ===== PRESENTER: ek waqt me ek agent bolta hai; text + caption + animation awaaz ke saath sync ===== */
+const PRES={q:[],cur:null,run:false,ep:0};const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const presActive=()=>PRES.q.length>0||!!PRES.cur;
+const updBusy=()=>{try{setBusy(!!RUN||presActive())}catch(e){}};
+function removeMsg(m){const i=S.chat.indexOf(m);if(i>=0)S.chat.splice(i,1)}
+function voiceGen(ag,txt){return Promise.resolve(null)}
+function speakBrowser(ag,txt){return new Promise(res=>{if(!('speechSynthesis'in window)){res('koi voice nahi');return}const s=speakable(txt);if(s.length<2){res('-');return}
+ try{const u=new SpeechSynthesisUtterance(s);const v=pickVoice(ag);if(v){u.voice=v;u.lang=v.lang}else u.lang='hi-IN';u.pitch=ag.v.p;u.rate=ag.v.r*(S.set.rate||1);let done=false;let to=0;const fin=()=>{if(!done){done=true;clearTimeout(to);res('browser: '+(v?v.name:'default'))}};u.onend=fin;u.onerror=fin;to=setTimeout(fin,Math.max(4000,s.length*120));speechSynthesis.speak(u)}catch(e){res('error')}})}
+function voicePlay(ag,txt,gen){return speakBrowser(ag,txt)}
+function presBegin(ag,m){const U={ag,m,chunks:[],done:false,spoken:'',cut:0,full:'',dead:false,keep:false};PRES.q.push(U);presLoop();return U}
+function presChunk(U,txt){txt=(txt||'').trim();if(!txt||U.dead)return;U.chunks.push({text:txt,gen:voiceGen(U.ag,txt)})}
+function presFeed(U,t){if(U.dead||U.chunks.length)return;const rest=t.slice(U.cut);const re=/[.!?।]+["')\]]*\s|\n/g;let m,cut=-1;while((m=re.exec(rest)))cut=m.index+m[0].length;if(cut>0&&rest.slice(0,cut).trim().length>=50){presChunk(U,rest.slice(0,cut));U.cut+=cut}}
+async function presLoop(){if(PRES.run)return;PRES.run=true;const ep=PRES.ep;
+ try{while(PRES.q.length&&ep===PRES.ep){const U=PRES.q[0];
+   for(let i=0;i<2400&&ep===PRES.ep&&!U.chunks.length&&!U.done&&!U.dead;i++)await sleep(40);
+   if(ep!==PRES.ep)break;
+   if(!U.chunks.length){PRES.q.shift();if(!U.keep&&U.m&&!U.m.text)removeMsg(U.m);else if(U.m)U.m.hide=false;continue}
+   PRES.cur=U;U.m.hide=false;renderChat(true);setTile(U.ag.id,'speaking','bol raha hai');updBusy();
+   let k=0;
+   while(ep===PRES.ep){if(k>=U.chunks.length){if(U.done)break;await sleep(40);continue}
+    const c=U.chunks[k++];caption(U.ag,(U.spoken+' '+c.text).trim());const lab=await voicePlay(U.ag,c.text,c.gen);if(ep!==PRES.ep)break;U.spoken=(U.spoken+' '+c.text).trim();PRES.lab=lab}
+   if(ep!==PRES.ep)break;
+   setTile(U.ag.id,'idle','');PRES.cur=null;PRES.q.shift();hideCC();if(PRES.q.length)await pause(120,320)}}
+ finally{if(ep===PRES.ep){PRES.run=false;PRES.cur=null}updBusy();if(ep===PRES.ep&&PRES.q.length)presLoop()}}
+function presStop(keep){PRES.ep++;const cur=PRES.cur,q=PRES.q;PRES.q=[];PRES.cur=null;PRES.run=false;
+ q.forEach(U=>{U.dead=true;U.keep=!!keep;if(!U.m)return;if(U===cur&&U.spoken){U.m.hide=false;if(!keep&&U.spoken.length<(U.full||'').length)U.m.text=U.spoken+' …'}else if(keep&&U.m.text){U.m.hide=false}else if(!U.m.text||!keep)removeMsg(U.m)});
+ stopAudio();try{window.stopAudio&&window.stopAudio()}catch(e){}
+ AG.forEach(a=>{if(!(RUN&&LIVE&&LIVE.id===a.id))setTile(a.id,'idle','')});hideCC();updBusy();save();renderChat(true)}
+async function voiceTest(){if(RUN||presActive())return toast('Pehle Stop dabao');const out=[];const prevV=S.ui.voice;S.ui.voice=true;
+ for(const a of AG){if(S.muted[a.id])continue;const line='Namaste, main '+a.n+' hoon, '+a.role+'. Ye meri awaaz hai.';setTile(a.id,'speaking','awaaz test');caption(a,line);const lab=await voicePlay(a,line,voiceGen(a,line));setTile(a.id,'idle','');out.push(a.n+' → '+lab)}
+ S.ui.voice=prevV;hideCC();sys('🔊 Awaaz check:\n'+out.join('\n'));S.ui.tab='chat';renderAll();return out}
+async function speak(ag,ask,imgs,opt){opt=opt||{};
+ if(RUN.stop)return;const P=!!S.ui.voice;if(P)for(let i=0;i<3000&&PRES.q.length>=2&&!RUN.stop;i++)await sleep(80);if(RUN.stop)return;window.zAg=ag.id;raise(ag.id);if(!S.set.fast&&!P)await pause(250,600);if(RUN.stop)return;
+ const used=[];setTile(ag.id,'thinking','soch raha hai');LIVE.id=ag.id;LIVE.text='';const st={n:0};let U=null,mm=null;if(P){mm={who:'ag',id:ag.id,text:'',tools:[],hide:true};addChat(mm);U=presBegin(ag,mm)}
+ const e=S.set.energy?en(ag.id):100;
+ const energyLine=S.set.energy?`\nYOUR ENERGY: ${Math.round(e)}/100 (${moodOf(e)}). ${e<25?'You are visibly tired: 1-2 sentences, slightly slower tone, and gently suggest a chai break if the meeting has been long.':e<45?'You are a bit tired: be concise.':'You are sharp and engaged.'}`:'';
+ const socialLine=opt.social?`\nSOCIAL MODE (pre-work chit-chat): behave like a real colleague before a meeting — warm, playful, empathetic; show real emotion (hasna, hairaan hona, sympathy, thodi chhed-chhaad); 1-2 short sentences; ONLY light topics (chai/coffee, mausam, weekend, traffic, cricket vibe, market mood, festivals, workload, family-friendly gossip). Do NOT bring up the product or work. Do NOT state specific real-world facts (news events, match scores, index levels, prices, dates) as true unless a tool/the user gave them — speak in feelings, opinions and questions instead (e.g. "market aaj kaisa feel ho raha hai, tumne dekha?"). ${ag.tools.includes('web_search')?'You MAY use web_search once for one real current headline or market mood and mention the source briefly.':''}`:'';
+const visionLine=opt.cam?'\nVISION: a live camera frame of the human ("You") is attached. Behave like a colleague on a video call: if it is natural or relevant, react to his visible mood/expression TENTATIVELY ("thaka hua lag raha hai?", never as a diagnosis or certainty) and to anything he is holding or showing (document, product, box, phone screen) — read only text you can CLEARLY see, otherwise say it is not clear and ask him to bring it closer. Never identify him from his face, never comment on his body or looks, never describe things that are not visible, and do not narrate the frame every turn — only when it matters or feels natural (greeting, a visible change, he shows something).':'';
+const fastLine=S.set.fast?'\nFAST MODE: answer IMMEDIATELY. Max 2 short spoken sentences (under 40 words) unless the user asked for a full report or numbers. Do not think out loud, no preamble, no repeating the question. Call at most ONE tool and only if truly required.':'';
+const reactLine=opt.react?'\nREACT MODE: a teammate just spoke. Respond to THEM by name in 1-3 short spoken sentences like a real colleague mid-meeting (agree, push back, correct, or add one missing angle). Do not repeat what was said. Use tools only if truly needed.':'';
+ const tools=toolsFor(ag).slice(0,S.set.fast?6:((LIM&&LIM.tools&&LIM.tools.maxCount)||12)).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:(i,c)=>{setTile(ag.id,'thinking','🔧 '+t.name);used.push(t.name);try{return t.execute(i||{},c)}catch(x){return{error:String(x.message||x)}}}}));
+ const prompt=`${SHARED}\n\nYOUR ROLE: ${ag.sys}\nOFF-DUTY PERSONALITY (for small talk, humour, mood): ${ag.fun}${energyLine}${socialLine}${visionLine}${reactLine}${fastLine}\n\n${ctxBlock()}\n\nYOUR TURN NOW. Task from the director: ${ask}\nSpeak as ${ag.n} only (do not write other people's lines, do not prefix your name).`;
+ const opts={signal:RUN.ac.signal,tools,modelTier:S.set.fast?'quick':((S.set.deep&&(ag.id==='kabir'||ag.id==='zoya'))?'complex':'default'),onText:u=>{LIVE.text=u.text;if(P){if(!RUN.stop)presFeed(U,clean(u.text));return}setTile(ag.id,'speaking','bol raha hai');caption(ag,u.text);updateLive(ag);streamSay(ag,st,clean(u.text),false)}};
+ if(imgs&&imgs.length)opts.images=imgs;
+ let text='';
+ try{const r=await SAMPLE(prompt,opts);text=clean(r.text)}catch(x){if(x&&x.code==='cancelled'){text=clean(LIVE.text)}else{text='';sys(ag.n+' ('+ag.role+'): '+friendly(x));if(x&&x.code==='rate_limited')RUN.stop=true}}
+ LIVE.id=null;LIVE.text='';
+ if(P){if(U.dead){if(U.keep&&mm&&text){mm.text=text;mm.tools=used;mm.hide=false}else if(mm)removeMsg(mm)}
+  else if(text&&!RUN.stop){mm.text=text;mm.tools=used;mm.ts=Date.now();U.full=text;presChunk(U,text.slice(U.cut));U.done=true;save();drain(ag.id,4+used.length*2+(text.length>400?3:0)+((S.set.deep&&(ag.id==='kabir'||ag.id==='zoya'))?3:0))}
+  else{U.done=true;U.dead=true;PRES.q=PRES.q.filter(x=>x!==U);removeMsg(mm);if(!PRES.cur||PRES.cur===U)setTile(ag.id,'idle','');renderChat(true)}
+  return}
+ if(text){addChat({who:'ag',id:ag.id,text,tools:used});if(!RUN.stop)streamSay(ag,st,text,true);drain(ag.id,4+used.length*2+(text.length>400?3:0)+((S.set.deep&&(ag.id==='kabir'||ag.id==='zoya'))?3:0))}else renderChat(true);
+ if(!RUN.stop)await voiceIdle();
+ setTile(ag.id,'idle','');hideCC();
+}
+const KW=[['kabir',/calc|profit|margin|fee|cost|roi|break|₹|\$|hisab|hisaab|paisa|kharcha|batch|acos/i],['meera',/supplier|wholesale|alibaba|indiamart|sourc|moq|manufactur|kahan se (le|khar)|buy price|mandi|file|email|mail|sheet|excel|xlsx|csv|draft|report|calendar|minutes|brief/i],['zoya',/kahan.*bik|kaha.*bik|platform|walmart|ebay|competitor|price band|selling price|kis price|kitne.*bik|decid|should|psycholog|strategy|launch|confiden|worth|proceed|go\/no|kya karu/i],['aarav',/risk|complian|ip\b|trademark|hazmat|gating|fda|cpsc|return|danger|problem/i]];
+function heuristic(t){const a=[];KW.forEach(([id,rx])=>{if(rx.test(t)&&a.length<3)a.push({id,ask:t})});if(!a.length)a.push({id:'aarav',ask:t});if(a[0].id!=='aarav'&&!S.focus&&/product|earbud|bottle|pods|[a-z]{4,}/i.test(t)&&a.length<3&&!a.find(x=>x.id==='aarav'))a.unshift({id:'aarav',ask:'Pehle product identify karke set_focus karo, data room check karo: '+t});return a}
+/* ---- social / human meeting flow ---- */
+const FUN={aarav:'cricket aur tech news ka shauqeen, thoda mazaakiya, jaldi excited ho jata hai par risk ki baat par achanak shaant aur gehra ho jata hai',zoya:'shopping trends, chai, kitabein aur psychology pasand, energetic, hansmukh aur halki chhed-chhaad karti hai',meera:'khane-peene aur ghar-parivaar ki baatein, motherly warm, organised, coffee aur deadlines ka mazaak udati hai',kabir:'stock market aur paisa ka junoon, dry humour, thoda sarcastic par dil ka saaf'};
+AG.forEach(a=>a.fun=FUN[a.id]);
+const SOCIAL_RX=/^\s*(hi+|hello+|hey+|hii+|namaste|namaskar|salaam|assalam\w*|good\s*(morning|afternoon|evening|night)|gm|ram ram|jai\s*\w+)\b|kaise ho|kya haal|sab theek|how are you|kya chal raha|chai pi|kya khabar|sab log kaise/i;
+const WORK_RX=/product|calc|price|supplier|asin|margin|profit|review|sourc|risk|file|email|sheet|amazon|fba/i;
+const isSocial=t=>t.length<90&&SOCIAL_RX.test(t)&&!WORK_RX.test(t);
+function dayInfo(){const d=new Date(),h=d.getHours();return{part:h<5?'raat':h<12?'subah':h<17?'dopahar':h<21?'shaam':'raat',day:d.toLocaleDateString('en-IN',{weekday:'long'}),time:d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}}
+const NAMES={aarav:/\b(aarav|arav|aarab|rohan|rohn)\b|आरव|रोहन/i,zoya:/\b(zoya|zoia|joya|zoyaa|isha|esha|eesha|ishaa)\b|ज़ोया|जोया|ईशा|इशा/i,meera:/\b(meera|mira|meerra|naina|nayna|naena)\b|मीरा|नैना/i,kabir:/\b(kabir|kabeer)\b|कबीर/i};
+function nameTargets(t){const hits=[];for(const id in NAMES){const m=t.match(NAMES[id]);if(m&&agById(id)&&!S.muted[id])hits.push([m.index,id])}return hits.sort((a,b)=>a[0]-b[0]).map(h=>h[1])}
+function greetPlan(text){const di=dayInfo();let live=AG.filter(a=>!S.muted[a.id]);const first=live.find(a=>a.id==='meera');live=live.filter(a=>a!==first).sort(()=>Math.random()-.5);if(first)live.unshift(first);
+ return live.map((a,i)=>({id:a.id,ask:`Meeting abhi shuru hui. User ("You") ne kaha: "${text}". Abhi ${di.part} ka ${di.time} hai, ${di.day}. Sirf ek warm, human jawab: unhe greet karo + apne mood/energy/din ki ek chhoti sachchi-si baat (jaise ${a.fun}). Work ya product ki baat BILKUL nahi. ${i>0?'Pichhle logon ne greet kar diya hai — wahi words repeat mat karo; kisi ek ko naam lekar halka sa react karo ya chhed do.':'Tum sabse pehle bol rahi/rahe ho — meeting ka mahaul banao.'} Max 2 chhote sentences.`}))}
+async function direct(text){
+ const live=AG.filter(a=>!S.muted[a.id]);const p=`You are the meeting director of an Amazon FBA product-hunting boardroom. Pick which 1-3 agents should speak next, in order, to best answer the user's message. Agents: ${live.map(a=>a.id+' = '+a.role+' ('+a.fun+')').join('; ')}.
+Rules: research/identify/demand + risk/compliance -> aarav; where it sells/prices on platforms + decision/psychology/strategy -> zoya; India sourcing/wholesale/MOQ + files/email/sheet/calendar/minutes -> meera; any math/profit/fees -> kabir (always after inputs exist). If no focus product exists and the user names a product, aarav goes first. Use fewer agents for simple asks. For each give a short "ask" (one sentence, English or Hinglish) telling that agent exactly what to do.
+Set "social":true when the user's message is casual chit-chat / personal / non-work (small talk, news, market mood, cricket, jokes, how-are-you, a reaction to what a colleague just said); then pick 1-2 agents by PERSONALITY fit and make the asks conversational (no work talk).
+Focus now: ${S.focus?S.focus.name:'none'}. Recent:\n${S.chat.slice(-6).map(m=>(m.who==='you'?'You':m.id)+': '+m.text.slice(0,200)).join('\n')}\nUser message: ${text}
+Return ONLY JSON: {"social":false,"speakers":[{"id":"aarav","ask":"..."}]}`;
+ const r=await SAMPLE.json(p,{signal:RUN.ac.signal,modelTier:'quick'});const sp=(r&&r.speakers||[]).filter(s=>agById(s.id)&&!S.muted[s.id]).slice(0,3);if(!sp.length)throw new Error('empty');sp.social=!!(r&&r.social);return sp}
+
+async function waitIdle(){for(let i=0;i<60&&RUN;i++)await new Promise(r=>setTimeout(r,100))}
+async function converse(text,fixedPlan,opt){opt=opt||{};
+ if(RUN)return;RUN={ac:new AbortController(),stop:false};setBusy(true);const imgs=PIMG.slice();PIMG=[];renderThumbs();let cam=[];if(typeof CAM!=='undefined'&&CAM.stream&&S.ui.look&&LIM&&LIM.images){try{const f=await grabFrame();if(f)cam=[f]}catch(e){}}
+ const imgsFor=i=>{const a=(i===0?imgs:[]).concat(cam);return a.length?a:null};
+ try{let plan=fixedPlan;
+  if(!plan){const nm=nameTargets(text);if(nm.length){plan=nm.map(id=>({id,ask:(imgs.length?'User ne image bheji hai — jo clearly dikhe wahi padho. ':'')+'User ne tumhe NAAM lekar bulaya hai. Sirf tum jawab do (koi aur nahi bolega): '+text}));opt.banter=0;opt.pivot=false;if(isSocial(text))opt.mode='social'}else if(imgs.length)plan=[{id:'aarav',ask:'User ne image bheji hai (screenshot ya camera se dikhayi file/cheez). Usme se jo dikhta hai (product, price, rank, seller, reviews) padho; jo clearly dikhe wahi ledger_add karo (basis screenshot) — jo na dikhe wo mat banao. Phir: '+text}];
+   else if(isSocial(text)){plan=greetPlan(text);opt.mode='social';opt.banter=S.set.fast?Math.min(1,S.set.chat):S.set.chat;opt.pivot=true}
+   else{if(!S.set.fast)setTile('zoya','thinking','director…');try{plan=S.set.fast?heuristic(text):await direct(text)}catch(e){if(e&&e.code==='cancelled')throw e;plan=heuristic(text)}setTile('zoya','idle','');if(plan.social){opt.mode='social';opt.banter=Math.min(2,S.set.chat)}}}
+  const soc=opt.mode==='social';
+  for(let i=0;i<plan.length;i++){if(RUN.stop)break;const ag=agById(plan[i].id);if(!ag)continue;await speak(ag,plan[i].ask,imgsFor(i),{social:soc,cam:cam.length>0});if(i<plan.length-1&&!S.set.fast)await pause(soc?500:300,soc?1100:700)}
+  const br=opt.banter!=null?opt.banter:(fixedPlan?0:S.set.rounds);if(br&&!RUN.stop&&SAMPLE)await banter(br,opt.mode);
+  if(opt.pivot&&!RUN.stop){const pv=agById('zoya')&&!S.muted.zoya?agById('zoya'):AG.find(a=>!S.muted[a.id]);if(pv){await pause(600,1200);await speak(pv,'Small talk ko naturally wrap karo (jaise "chalo ab kaam par aate hain") aur You se poochho aaj kaunsa product dekhna hai, ya jo focus hai usi par jaana hai. 1-2 sentences, ab thoda professional.',null,{})}}}
+ catch(e){if(!(e&&e.code==='cancelled'))sys(friendly(e))}
+ finally{RUN=null;updBusy();S.brainTurns=(S.brainTurns||0)+1;if(S.brainTurns%(S.set.fast?4:2)===0)setTimeout(()=>brainUpdate(),700);AG.forEach(a=>{if(!(PRES.cur&&PRES.cur.ag.id===a.id)&&!PRES.q.some(u=>u.ag.id===a.id))setTile(a.id,'idle','')});renderAll()}}
+async function banter(n,mode){const soc=mode==='social';for(let i=0;i<n&&!RUN.stop;i++){
+ const last=S.chat.filter(m=>m.who==='ag').slice(-1)[0];if(!last)return;
+ const live=AG.filter(a=>!S.muted[a.id]&&a.id!==last.id&&(!S.set.energy||en(a.id)>=12));if(!live.length)return;
+ const conv=S.chat.slice(-8).map(m=>(m.who==='you'?'You':m.id)+': '+m.text.slice(0,300)).join('\n');
+ const q=soc?`You moderate the relaxed pre-work chit-chat of a live team meeting (like real colleagues joining a call). Pick ONE teammate to keep it natural: answer something just asked, tease gently, share a tiny human anecdote or opinion, react with emotion (laugh, surprise, sympathy), or ask the human ("You") a friendly question. Keep variety — different people, different topics (chai/coffee, weather, weekend, traffic, cricket vibe, market mood, festivals, workload). Candidates: ${live.map(a=>a.id+' ('+a.fun+')').join('; ')}. Last speaker: ${last.id}.\nConversation:\n${conv}\nReturn ONLY JSON {"id":"<agent id>","ask":"<one sentence: what this person says/reacts to; light topic only, no work>"}`
+ :`You moderate a live Amazon FBA product-hunting meeting. Decide if ONE teammate has a GENUINE reason to jump in right now: disagree, correct a number or assumption, add a missing angle, or ask a pointed question to a colleague. Candidates: ${live.map(a=>a.id+' ('+a.role+', energy '+Math.round(en(a.id))+')').join('; ')}. Last speaker: ${last.id}.\nConversation:\n${conv}\nIf the point was complete, nothing is worth adding, or the human must answer something first (a missing input), return {"id":"none"}. Return ONLY JSON {"id":"<agent id or none>","ask":"<one sentence: what that agent reacts to>"}`;
+ let pk;if(S.set.fast){if(!soc)return;const c=live[Math.floor(Math.random()*live.length)];pk={id:c.id,ask:'Abhi ki baat par ek chhota, natural, human reaction do (hasi-mazaak ya apna ek chhota vichar) — light topic.'}}else{try{pk=await SAMPLE.json(q,{signal:RUN.ac.signal,modelTier:'quick'})}catch(e){return}}
+ if(!pk||!agById(pk.id)||pk.id==='none'||pk.id===last.id||S.muted[pk.id])return;
+ if(!S.set.fast)await pause(soc?600:400,soc?1300:900);if(RUN.stop)return;await speak(agById(pk.id),pk.ask||'react',null,{react:true,social:soc})}}
+function startMeeting(){if(RUN)return toast('Ek turn chal raha hai — Stop dabao ya ruko');const g=['Hello sabko!','Namaste sab log!','Hi everyone, aa gaya main!'];const t=g[Math.floor(Math.random()*g.length)];addChat({who:'you',text:t});S.ui.tab='chat';renderAll();converse(t)}
+function discussNow(){if(!S.focus){sys('Pehle product choose karo (ya batao) — phir team aapas me discuss karegi.');return}if(RUN)return toast('Ek turn chal raha hai — Stop dabao ya ruko');sys('🗣 Team aapas me discuss kar rahi hai — beech me bolna ho to bolo / type karo, agents ruk jayenge.');converse('Team discussion',[{id:'zoya',ask:'Table par ek tez sawal rakho jo is product ke data (focus, calc, ledger) par team ko argue karne par majboor kare; 2-3 sentence.'}],{banter:5})}
+function stopRun(){if(RUN){RUN.stop=true;try{RUN.ac.abort()}catch(e){}}stopAudio();presStop()}
+const FULL=[
+['aarav','Product identify karo (set_focus agar user ne naam bataya), data room se demand signals, customer pain, kaun kharidta hai, kya verified hai aur kya missing. Phir risk hat: top 4 risks (IP, gating, hazmat, returns/fragility, seasonality, claims) aur har ek ko kaise verify karein; add_minute se note karo.'],
+['zoya','Ye product kahan kahan bik raha hai aur kis price par — sirf data room + ledger se; jo platform price missing hai uske direct links do aur batao user kya paste kare.'],
+['meera','India side sourcing: kahan se milega, kya range expect karein (sirf ledger quotes batao, naya number mat banao), MOQ/sample/GST/HS code checklist, aur kitne quotes chahiye.'],
+['kabir','Poori calculation run_calc se: per-unit fees, net profit INR/USD, margin, ROI, breakeven price, max cost for 25% margin, sensitivity, batch. Placeholder cost ho to saaf bolo.'],
+['zoya','Strategy hat: bias check (confirmation/optimism/anchoring), base rate, buyer psychology, aur final Decision Check Proceed/Verify/Stop + single next experiment. add_minute decision.'],
+['meera','Wrap-up (ops hat): queue_file xlsx workbook, brief_md (meeting facts se likho), minutes_md, aur ek summary email draft queue_email (recipient pucho agar pata nahi). Bolo ki kuch bhi bheja nahi gaya.']];
+function fullReview(){const t=S.focus?S.focus.name:null;if(!t){sys('Pehle product batao — jaise: "wireless earbuds ke liye full review".');$('#inp').focus();return}
+ sys('Full review shuru: '+t);converse('Full review of '+t,FULL.filter(x=>!S.muted[x[0]]).map(x=>({id:x[0],ask:x[1]})))}
+
+/* ================= BRAIN (long-term memory) ================= */
+async function brainUpdate(force){if(!SAMPLE||(!S.set.brainAuto&&!force))return false;const msgs=S.chat.filter(m=>m.who!=='sys').slice(-14);if(msgs.length<2)return false;
+ const known=S.brain.facts.map(f=>f.t).slice(-60);
+ const prompt=`You maintain the long-term memory ("brain") of an Amazon FBA product-hunting team for ONE user (from Lucknow, India; sells to the USA). From the conversation below extract ONLY durable, useful items that the USER stated or decided, or that came from tool results / the ledger: business facts, how he likes the team to work, budget or constraints he gave, product decisions and verdicts, supplier quotes, tasks. Skip small talk, guesses, anything an agent merely speculated, and anything sensitive about health, family, politics or other private matters. Do not repeat items already known. Each fact = one short line (Hinglish/English as spoken).
+Already known: ${JSON.stringify(known)}
+Conversation:
+${msgs.map(m=>(m.who==='you'?'You':m.id)+': '+m.text.slice(0,500)).join('\n')}
+Focus product now: ${S.focus?S.focus.name:'none'}; Decision Check: ${(calcSummary()||{}).decisionCheck||'n/a'}.
+Return ONLY JSON {"facts":["..."],"product":{"name":"","verdict":"Proceed|Verify|Stop|","notes":"one line"} or null,"summary":"one-line summary of this meeting so far"}`;
+ try{const r=await SAMPLE.json(prompt,{modelTier:'quick'});if(!r)return false;let n=0;
+  (r.facts||[]).forEach(t=>{t=String(t||'').trim();if(t.length<6||t.length>220)return;const lc=t.toLowerCase();if(S.brain.facts.some(f=>f.t.toLowerCase()===lc||f.t.toLowerCase().includes(lc)||lc.includes(f.t.toLowerCase())))return;S.brain.facts.push({id:uid(),t,ts:Date.now()});n++});
+  S.brain.facts=S.brain.facts.slice(-150);
+  const p=r.product;if(p&&p.name&&String(p.name).length>2){const lc=String(p.name).toLowerCase();const ex=S.brain.products.find(x=>x.name.toLowerCase()===lc);const v=['Proceed','Verify','Stop'].includes(p.verdict)?p.verdict:'';if(ex){if(v)ex.verdict=v;if(p.notes)ex.notes=String(p.notes).slice(0,200);ex.ts=Date.now()}else{S.brain.products.push({id:uid(),name:String(p.name).slice(0,100),verdict:v,notes:String(p.notes||'').slice(0,200),ts:Date.now()});n++}S.brain.products=S.brain.products.slice(-40)}
+  if(r.summary)S.sessionSummary=String(r.summary).slice(0,300);
+  S.brainAt=Date.now();save();if(S.ui.tab==='brain')renderAll();if(force&&window.toast)toast('🧠 Brain update: '+n+' nayi cheezein yaad ki');return true}catch(e){if(force&&window.toast)toast('Brain update fail: '+friendly(e));return false}}
+async function newMeeting(){if(RUN||presActive())return toast('Pehle current turn khatam / Stop karo');if(!S.chat.length)return toast('Chat khali hai');toast('Brain update ho raha hai…');await brainUpdate(true);
+ const msgs=S.chat.filter(m=>m.who!=='sys').slice(-150).map(m=>({who:m.who,id:m.id,text:String(m.text).slice(0,1200),t:m.t}));
+ S.history.push({id:uid(),date:todayStr(),ts:Date.now(),title:S.focus?S.focus.name:'Meeting',summary:S.sessionSummary||'',chat:msgs});S.history=S.history.slice(-30);S.chat=[];S.sessionSummary='';S.t0=Date.now();save();renderAll();toast('Purani meeting save — brain me yaad rahegi')}
+
+/* ================= STAGE ================= */
+let LASTSP=null;
+function renderStage(){const st=$('#stage');const tiles=AG.map(a=>`<div class="tile ${S.muted[a.id]?'muted-ag':''}" id="t-${a.id}" style="--h:${a.h}" data-ag="${a.id}"><div class="status" id="s-${a.id}"></div><div class="wave"><i></i><i></i><i></i><i></i></div><button class="batt" data-batt="${a.id}"><i></i></button><div class="av">${a.n[0]}</div><div class="nm"><span class="n">${a.n}</span><span class="role">${esc(a.role)}</span></div><button class="tbtn" data-mute="${a.id}" title="Is agent ko meeting se mute / unmute">${S.muted[a.id]?'unmute':'mute'}</button></div>`).join('')+`<div class="tile you" id="t-you" style="--h:#64748b"><video id="selfv" autoplay muted playsinline hidden></video><div class="status" id="s-you"></div><div class="av">Y</div><div class="nm"><span class="n">You</span><span class="role">Decision maker</span></div></div>`;
+ st.innerHTML=tiles;st.classList.toggle('spot',S.ui.layout==='spot');applySpot();renderEnergy();attachSelf()}
+function renderEnergy(){AG.forEach(a=>{const b=document.querySelector('[data-batt="'+a.id+'"]');if(!b)return;b.style.display=S.set.energy?'':'none';const e=en(a.id),i=b.firstChild;i.style.width=Math.max(4,e)+'%';i.style.background=e>=70?'var(--ok)':e>=45?'var(--warn)':'var(--bad)';b.title=a.n+' energy '+Math.round(e)+'/100 · '+moodOf(e)+' — tap = recharge (+30)'})}
+function applySpot(){document.querySelectorAll('.tile.sp').forEach(t=>t.classList.remove('sp'));if(S.ui.layout==='spot'){const t=$('#t-'+(LASTSP||'aarav'));if(t)t.classList.add('sp')}}
+function setTile(id,st,status){const t=$('#t-'+id);if(!t)return;t.classList.toggle('speaking',st==='speaking');t.classList.toggle('thinking',st==='thinking');const s=$('#s-'+id);if(s)s.innerHTML=st==='thinking'?`<span class="dots"><i></i><i></i><i></i></span> ${esc(status)}`:st==='speaking'?'● '+esc(status):'';if(st==='speaking'&&LASTSP!==id){LASTSP=id;applySpot()}}
+let ccT=0;
+function caption(ag,text){if(!S.ui.cc)return;const cc=$('#cc');cc.hidden=false;$('#ccN').textContent=ag.n+':';const t=text.length>260?'…'+text.slice(-260):text;$('#ccT').textContent=t;clearTimeout(ccT)}
+function hideCC(){clearTimeout(ccT);ccT=setTimeout(()=>{if(!RUN||!LIVE.id)$('#cc').hidden=true},2200)}
+function setBusy(b){$('#bStop').hidden=!b;$('#bSend').disabled=false;document.querySelectorAll('.pill').forEach(p=>p.disabled=b&&p.dataset.lock==='1');$('#t-you').classList.toggle('speaking',false)}
+
+/* ================= TABS ================= */
+const TABS=[['chat','Chat'],['dossier','Dossier'],['num','Numbers'],['ledger','Ledger'],['files','Files'],['min','Minutes'],['brain','Brain']];
+function renderTabs(){const pend=S.outbox.filter(o=>o.status==='pending').length+S.files.length;$('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.ui.tab===k}">${l}${k==='files'&&pend?`<span class="bd">${pend}</span>`:''}${k==='min'&&S.minutes.filter(m=>m.type==='task'&&!m.done).length?`<span class="bd">${S.minutes.filter(m=>m.type==='task'&&!m.done).length}</span>`:''}</button>`).join('')}
+function renderAll(){renderTabs();renderPane();const f=S.focus;$('#focusChip').innerHTML=f?`Focus: <b>${esc(f.name)}</b>`:'Focus: <b>koi product nahi</b>'}
+function renderPane(){const p=$('#pane'),k=S.ui.tab;const y=p.scrollTop;({chat:renderChat,dossier:renderDossier,num:renderNum,ledger:renderLedger,files:renderFiles,min:renderMin,brain:renderBrain})[k](k==='chat');if(k!=='chat')p.scrollTop=y}
+
+/* ================= CHAT ================= */
+const STARTERS=['Cascade Platinum dishwasher pods ka full review','Wireless earbuds ke liye research karo','Toe spacers trending hai — kya ye FBA ke liye sahi hai?','Dog pee pads: kahan bik raha hai aur kis price par?'];
+function msgHTML(m){if(m.who==='sys')return`<div class="msg sys">${esc(m.text)}</div>`;if(m.who==='you')return`<div class="msg" style="--h:#64748b"><div class="a">Y</div><div><div class="h"><b>You</b>${new Date(m.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div><div class="t">${esc(m.text)}</div></div></div>`;const a=agById(m.id)||{n:m.id,h:'#888',role:''};return`<div class="msg" style="--h:${a.h}"><div class="a">${a.n[0]}</div><div><div class="h"><b>${a.n}</b>${esc(a.role)}</div>${(m.tools||[]).length?`<div>${[...new Set(m.tools)].map(t=>`<span class="tool">🔧 ${t}</span>`).join('')}</div>`:''}<div class="t">${esc(m.text)}</div></div></div>`}
+function liveHTML(){if(!LIVE.id)return'';const a=agById(LIVE.id);return`<div class="msg" style="--h:${a.h}" id="liveMsg"><div class="a">${a.n[0]}</div><div><div class="h"><b>${a.n}</b>bol raha hai…</div><div class="t" id="liveT">${esc(LIVE.text)}</div></div></div>`}
+function renderChat(scroll){const p=$('#pane');if(S.ui.tab!=='chat')return;let h='';if(!S.chat.length)h=`<div class="card"><b>Boardroom me swagat hai 👋</b><p style="color:var(--tx2);margin-top:6px">4 agents ready hain. Koi product bolo — Aarav research + risk, Zoya kahan/kis price par bikta hai + psychology/decision, Meera India sourcing + files/email/sheet, Kabir puri calculation.</p><p style="color:var(--tx3);margin-top:6px;font-size:12.5px">Honest note: room live internet nahi dekh sakta. Verified data = dated data room + tumhara price ledger/screenshots. Baaki sab "unverified" mark hota hai.</p></div><h3>Shuru karne ke liye tap karo</h3>`+STARTERS.map(s=>`<button class="btn" style="text-align:left;display:block;width:100%" data-send="${esc(s)}">${esc(s)}</button>`).join('');
+ else h=S.chat.filter(m=>!m.hide).slice(-120).map(msgHTML).join('')+liveHTML();p.innerHTML=`<div id="chatbox">${h}</div>`;if(scroll)p.scrollTop=p.scrollHeight}
+function updateLive(){if(S.ui.tab!=='chat')return;let el=$('#liveT');if(!el){renderChat(true);el=$('#liveT')}if(el){el.textContent=LIVE.text;const p=$('#pane');p.scrollTop=p.scrollHeight}}
+
+/* ================= DOSSIER ================= */
+const tg=(k,t)=>`<span class="tag ${k}">${t}</span>`;
+let DQ='',DS='all';
+function renderDossier(){const f=S.focus;let h='';
+ if(f){const prov=f.origin==='dataroom'?tg('v','Data room · '+esc(f.srcDate)):tg('u','User entered');
+ h+=`<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${f.img?`<img class="pimg" src="${esc(f.img)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<div class="pimg" style="display:grid;place-items:center;font-size:38px">${f.emoji||'📦'}</div>`}<div class="grow" style="min-width:0"><b style="font-size:15px">${esc(f.name)}</b><div style="margin-top:3px">${prov} ${f.asin?tg('p','ASIN '+esc(f.asin)):''} ${f.cat?tg('p',esc(f.cat)):''}</div>${f.asin?`<a class="lk" style="margin-top:8px;display:inline-block" target="_blank" rel="noopener" href="https://www.amazon.com/dp/${esc(f.asin)}">Amazon listing kholo ↗</a>`:`<a class="lk" style="margin-top:8px;display:inline-block" target="_blank" rel="noopener" href="https://www.amazon.com/s?k=${encodeURIComponent(f.name)}">Amazon search ↗</a>`}</div></div>
+ <dl class="kv" style="margin-top:10px">${[['Amazon price',f.price!=null?fU(f.price):null],['List price',f.listp?fU(f.listp):null],['Reviews',f.reviews!=null?fN(f.reviews):null],['Rating',f.rating],['Avg rank (MetricsCart)',f.rank],['Search volume',f.volume!=null?fN(f.volume)+'/mo':null],['5-yr growth',f.growth]].filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+ ${f.reason?`<p style="margin-top:8px;font-size:12.5px;color:var(--tx2)"><b>Kyun:</b> ${esc(f.reason)}</p>`:''}${f.note?`<p style="margin-top:4px;font-size:12px;color:var(--tx3)">${esc(f.note)}</p>`:''}
+ ${f.srcUrl?`<p style="margin-top:6px;font-size:11.5px;color:var(--tx3)">Source: <a href="${esc(f.srcUrl)}" target="_blank" rel="noopener" style="color:var(--info)">${esc(f.src)}</a> · ${esc(f.srcDate)}</p>`:''}</div>
+ <div class="card"><h3>Tumhari details</h3><div class="g3" style="margin-top:8px"><label class="f">Sell price $<input data-ff="price" type="number" step="0.01" value="${f.price??''}"></label><label class="f">Weight kg<input data-ff="kg" type="number" step="0.01" value="${f.kg??''}" placeholder="?"></label><label class="f">Rating<input data-ff="rating" type="number" step="0.1" value="${f.rating??''}"></label></div><label class="f" style="margin-top:8px">Notes<textarea data-ff="note" placeholder="Apni observation likho…">${esc((f.custom&&f.custom.mynote)||'')}</textarea></label><div class="row" style="margin-top:8px"><button class="btn sm bad" data-act="unfocus">Focus hatao</button></div></div>
+ ${whereHTML(f)}`}
+ else{h+=`<div class="card"><b>Product choose karo</b><p style="color:var(--tx2);font-size:12.5px;margin-top:4px">Data room (dated, sourced) me se chuno, ya apna product naam likh ke focus banao.</p><div class="row" style="margin-top:8px"><input id="dq" placeholder="product naam / ASIN" value="${esc(DQ)}" style="flex:1"><button class="btn pri" data-act="dsearch">Dhundo</button></div><div class="row" style="margin-top:6px"><button class="btn sm" data-act="ownfocus">“${esc(DQ||'naam')}” ko apna product banao</button></div></div>`;
+  const list=(DQ?searchData(DQ,30):BASE.filter(p=>DS==='all'||p.key===DS).slice(0,40));
+  h+=`<div class="row">${[['all','All'],['N','NBC'],['H','HGTV'],['M','MetricsCart'],['E','Trending']].map(([k,l])=>`<button class="pill" data-ds="${k}" style="${DS===k?'border-color:var(--acc);color:var(--tx)':''}">${l}</button>`).join('')}</div>`+list.map(p=>`<div class="card fileitem"><div class="ic" style="font-size:20px">${p.emoji||'📦'}</div><div class="m"><b>${esc(p.name)}</b><small>${p.price!=null?fU(p.price)+' · ':''}${esc(p.src)} · ${esc(p.srcDate)}</small></div><button class="btn sm" data-focus="${esc(p.id)}">Focus</button></div>`).join('')}
+ $('#pane').innerHTML=h}
+function whereHTML(f){const buys=S.ledger.filter(r=>r.kind==='buy'),sells=S.ledger.filter(r=>r.kind==='sell');const L=linksFor(f.name,f.asin);
+ const sellRows=[];if(f.price!=null)sellRows.push(['Amazon.com',fU(f.price),f.origin==='dataroom'?tg('v',esc(f.src)+' · '+esc(f.srcDate)):tg('u','user')]);(f.others||[]).forEach(o=>sellRows.push([esc(o[0]),fU(o[1]),tg('v',esc(f.src)+' · '+esc(f.srcDate))]));sells.forEach(r=>sellRows.push([esc(r.channel),r.cur==='INR'?fI(r.price):fU(r.price),basisTag(r)]));
+ return`<div class="card"><h3>Kahan bik raha hai · kis price par</h3>${sellRows.length?`<table style="margin-top:6px"><tr><th>Platform</th><th class="n">Price</th><th>Source</th></tr>${sellRows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`:`<p class="empty">Koi verified selling price nahi. Neeche links se dekho aur Ledger me daalo.</p>`}</div>
+ <div class="card"><h3>Kahan milega (buy side)</h3>${buys.length?`<table style="margin-top:6px"><tr><th>Source</th><th class="n">Price</th><th></th></tr>${buys.map(r=>`<tr><td>${esc(r.channel)}</td><td class="n">${r.cur==='INR'?fI(r.price):fU(r.price)}</td><td>${basisTag(r)}</td></tr>`).join('')}</table>`:`<p class="empty">Koi supplier quote nahi — Meera se poocho ya IndiaMART/Alibaba link se quote lo.</p>`}</div>
+ <div class="card"><h3>Direct links (live check ke liye)</h3><div class="linkgrid" style="margin-top:8px">${L.map(l=>`<a class="lk" target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)} ↗<small>${esc(l.use)}</small></a>`).join('')}</div></div>`}
+const basisTag=r=>r.basis==='web'?tg('a','Web · unverified'):r.basis==='ai-estimate'?tg('a','AI estimate · unverified'):r.basis==='screenshot'?tg('u','Screenshot'):r.basis==='import'?tg('u','Import'):tg('u','User · '+esc(r.date||''));
+
+/* ================= NUMBERS ================= */
+function renderNum(){const c=ensureCalc();if(!c.price&&S.focus&&S.focus.price!=null){c.price=S.focus.price;c.priceBasis='dataroom'}
+ const inp=(k,l,st='0.01')=>`<label class="f">${l}<input data-ck="${k}" type="number" step="${st}" value="${c[k]??''}"></label>`;
+ $('#pane').innerHTML=`<div class="card"><h3>Inputs ${S.focus?'· '+esc(S.focus.name.slice(0,34)):''}</h3><div class="g2" style="margin-top:8px">${inp('price','Sell price $')} <label class="f">Cost (${c.costCur})<span class="row" style="flex-wrap:nowrap"><input data-ck="cost" type="number" step="0.01" value="${c.cost??''}" placeholder="placeholder"><select data-ck="costCur" style="width:70px"><option ${c.costCur==='INR'?'selected':''}>INR</option><option ${c.costCur==='USD'?'selected':''}>USD</option></select></span></label>${inp('kg','Weight kg')}${inp('qty','Batch qty','1')}${inp('ads','Ads % of price','0.5')}${inp('ret','Returns %','0.5')}${inp('freight','Freight $/kg','0.1')}${inp('duty','Duty % on cost','0.5')}${inp('ref','Referral %','0.5')}${inp('fba','FBA fee $ (auto)')}</div><p style="font-size:11.5px;color:var(--tx3);margin-top:6px">Cost khali = placeholder ${S.set.costPct}% of price. FBA fee weight tiers se auto (approx) — Seller Central se verify karo.</p></div><div id="numres"></div>`;numRes()}
+function numRes(){const c=ensureCalc();const el=$('#numres');if(!el)return;if(!c.price){el.innerHTML='<p class="empty">Sell price daalo — calculation yahin live dikhega.</p>';return}
+ const o=compute(c),v=verdict(c),sw=sweep(c);const parts=[['Cost',o.costUsd,'#94a3b8'],['Referral',o.ref,'#a78bfa'],['FBA',o.fba,'#38bdf8'],['Ads',o.ads,'#f472b6'],['Returns',o.ret,'#fb7185'],['Freight',o.fr,'#fbbf24'],['Duty',o.duty,'#fb923c'],['Profit',Math.max(o.net,0),'#4ade80']];
+ el.innerHTML=`<div class="verdict ${v.k}">${v.k==='go'?'✔':v.k==='stop'?'✖':'⚠'}<div>Decision Check: ${v.t}<small>${esc(v.s)}</small></div></div>
+ <div class="card"><div class="bar">${parts.map(p=>`<i style="width:${(p[1]/o.price*100).toFixed(1)}%;background:${p[2]}" title="${p[0]}"></i>`).join('')}</div><div class="row" style="margin-top:8px;font-size:11px;color:var(--tx2)">${parts.map(p=>`<span><span style="color:${p[2]}">●</span> ${p[0]} ${fU(p[1])}</span>`).join('')}</div></div>
+ <div class="card"><dl class="kv"><dt>Net profit / unit</dt><dd><b style="color:${o.net>0?'var(--ok)':'var(--bad)'}">${fU(o.net)} · ${fI(o.netInr)}</b></dd><dt>Margin</dt><dd>${fP(o.margin)}</dd><dt>ROI on landed cost</dt><dd>${fP(o.roi)}</dd><dt>Landed cost</dt><dd>${fU(o.landed)} · ${fI(o.landed*o.fx)}</dd><dt>Breakeven sell price</dt><dd>${fU(o.be)}</dd><dt>Max cost for 25% margin</dt><dd>${fU(o.maxCost25)} · ${fI(o.maxCost25Inr)}</dd><dt>Breakeven ACoS</dt><dd>${fP(o.beAcos)}</dd><dt>Batch ${fN(o.qty)} units · invest</dt><dd>${fI(o.batchInvestInr)}</dd><dt>Batch net profit</dt><dd>${fI(o.batchNetInr)}</dd></dl><p style="margin-top:8px">${o.placeholder?tg('a','Cost = PLACEHOLDER'):tg('c','Cost '+esc(c.costBasis))} ${tg('c','Calculated')} ${c.priceBasis==='dataroom'?tg('v','Price: data room'):tg('u','Price: '+esc(c.priceBasis))} ${c.kgBasis==='default'?tg('a','Weight default 0.5kg'):tg('u','Weight: user')}</p></div>
+ <div class="card"><h3>Price sensitivity</h3><table style="margin-top:6px"><tr><th>Price</th><th class="n">Net/unit</th><th class="n">Margin</th><th class="n">ROI</th></tr>${sw.map(x=>`<tr><td>${x.d>0?'+':''}${x.d}% · ${fU(x.price)}</td><td class="n">${fU(x.net)}</td><td class="n">${fP(x.margin)}</td><td class="n">${fP(x.roi)}</td></tr>`).join('')}</table></div>
+ <div class="row"><button class="btn" data-act="mkxlsx">📊 Workbook (formulas)</button><button class="btn" data-send="Kabir, is calculation ko double-check karo aur batao sabse sensitive input kaunsa hai">Kabir se poochho</button></div>`}
+
+/* ================= LEDGER ================= */
+function renderLedger(){$('#pane').innerHTML=`<div class="card"><h3>Price ledger · tumhara record</h3><p style="font-size:12px;color:var(--tx3);margin-top:4px">Live prices yahan daalo (manual / screenshot / CSV). Agents sirf isi se verified price lete hain.</p>
+ <div class="g2" style="margin-top:8px"><label class="f">Type<select id="lk"><option value="buy">Buy (India cost)</option><option value="sell">Sell (market price)</option></select></label><label class="f">Channel / supplier<input id="lc" placeholder="IndiaMART, Amazon.com…"></label><label class="f">Price<input id="lp" type="number" step="0.01"></label><label class="f">Currency<select id="lcu"><option>INR</option><option>USD</option></select></label></div><label class="f" style="margin-top:8px">Note / URL<input id="ln" placeholder="MOQ 100, 15 din…"></label><div class="row" style="margin-top:8px"><button class="btn pri" data-act="ladd">Add</button><button class="btn" data-act="limp">CSV paste import</button><button class="btn" data-act="lcsv">CSV download</button></div></div>
+ ${S.ledger.length?`<div class="card"><table><tr><th>Type</th><th>Channel</th><th class="n">Price</th><th></th></tr>${S.ledger.map(r=>`<tr><td>${r.kind}</td><td>${esc(r.channel)}<br><small style="color:var(--tx3)">${esc(r.note||'')}</small><br>${basisTag(r)}</td><td class="n">${r.cur==='INR'?fI(r.price):fU(r.price)}</td><td><button class="btn sm bad" data-ldel="${r.id}">✕</button></td></tr>`).join('')}</table></div>`:'<p class="empty">Ledger khali hai.</p>'}`}
+
+/* ================= MINUTES ================= */
+function renderMin(){const g=t=>S.minutes.filter(m=>m.type===t);const sec=(t,l)=>`<div class="card"><h3>${l}</h3>${g(t).length?g(t).map(m=>`<div class="row" style="margin-top:6px;flex-wrap:nowrap;align-items:flex-start">${t==='task'?`<input type="checkbox" style="width:auto;margin-top:4px" data-mdone="${m.id}" ${m.done?'checked':''}>`:'<span>•</span>'}<span class="grow" style="${m.done?'text-decoration:line-through;color:var(--tx3)':''}">${esc(m.text)}${m.owner?` <small style="color:var(--tx3)">— ${esc(m.owner)}</small>`:''}</span><button class="btn sm" data-mdel="${m.id}">✕</button></div>`).join(''):'<p class="empty" style="padding:8px">Abhi kuch nahi</p>'}</div>`;
+ $('#pane').innerHTML=sec('decision','Decisions')+sec('task','Tasks')+sec('risk','Risks')+`<div class="row"><input id="mnew" placeholder="Apna item likho…" style="flex:1"><select id="mty" style="width:100px"><option value="task">task</option><option value="decision">decision</option><option value="risk">risk</option></select><button class="btn" data-act="madd">+</button></div><button class="btn" data-act="mmd">Minutes .md download</button>`}
+
+/* ================= FILE BUILDERS ================= */
+let XL=null;function loadXL(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{XL=null;rej(new Error('xlsx library load nahi hui'))};document.head.appendChild(s)});return XL}
+const slug=s=>String(s||'zynx').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'zynx';
+const dstamp=()=>new Date().toISOString().slice(0,10);
+async function buildXlsx(){const X=await loadXL();const c=ensureCalc(),o=compute(c),f=S.focus||{};const wb=X.utils.book_new();
+ const ws1=X.utils.aoa_to_sheet([['Zynx Boardroom — Product Dossier'],['Generated',todayStr()],[],['Product',f.name||''],['ASIN',f.asin||''],['Category',f.cat||''],['Amazon price $',f.price??''],['List price $',f.listp??''],['Reviews',f.reviews??''],['Rating',f.rating??''],['Avg rank',f.rank??''],['Search volume',f.volume??''],['Growth',f.growth??''],['Weight kg',f.kg??'(unknown)'],['Data source',f.src?f.src+' ('+f.srcDate+')':'user-entered'],['Source URL',f.srcUrl||''],['Why (source note)',f.reason||''],['Other stores',(f.others||[]).map(x=>x[0]+' $'+x[1]).join('; ')]]);ws1['!cols']=[{wch:22},{wch:80}];X.utils.book_append_sheet(wb,ws1,'Product');
+ const rows=[['Input','Value','Basis'],['Sell price (USD)',o.price,c.priceBasis],['Cost (INR)',+o.costInr.toFixed(2),o.placeholder?'PLACEHOLDER '+S.set.costPct+'% of price':c.costBasis],['FX (INR per USD)',S.set.fx,'setting'],['Cost (USD)',null,'=B3/B4'],['Weight kg',o.kg,c.kgBasis],['Referral %',+c.ref,''],['FBA fee USD',+o.fba.toFixed(2),'weight tier (approx) — verify'],['Ads % of price',+c.ads,''],['Returns %',+c.ret,''],['Freight $/kg',+c.freight,''],['Duty % on cost',+c.duty,''],['Batch qty',o.qty,''],[],['Calculation','Value','Formula'],['Referral fee','=B2*B7/100'],['FBA fee','=B8'],['Ads','=B2*B9/100'],['Returns','=B2*B10/100'],['Freight','=B6*B11'],['Duty','=B5*B12/100'],['Landed cost','=B5+B19+B20'],['Net profit / unit USD','=B2-B5-B15-B16-B17-B18-B19-B20'],['Net profit / unit INR','=B22*B4'],['Margin %','=B22/B2*100'],['ROI % on landed','=B22/B21*100'],['Breakeven sell price','=(B5+B8+B19+B20)/(1-(B7+B9+B10)/100)'],['Max cost for 25% margin USD','=(B2*(1-(B7+B9+B10)/100-0.25)-B8-B19)/(1+B12/100)'],['Batch investment INR','=B21*B13*B4'],['Batch net profit INR','=B22*B13*B4']];
+ const ws2=X.utils.aoa_to_sheet(rows);ws2.B5={t:'n',f:'B3/B4'};ws2['!cols']=[{wch:30},{wch:16},{wch:44}];X.utils.book_append_sheet(wb,ws2,'Unit Economics');
+ const ws3=X.utils.aoa_to_sheet([['Price change %','Sell price','Net/unit USD','Margin %','ROI %'],...sweep(c).map(x=>[x.d,+x.price.toFixed(2),+x.net.toFixed(2),+(x.margin||0).toFixed(1),+(x.roi||0).toFixed(1)])]);ws3['!cols']=[{wch:16},{wch:12},{wch:14},{wch:10},{wch:10}];X.utils.book_append_sheet(wb,ws3,'Sensitivity');
+ const ws4=X.utils.aoa_to_sheet([['Type','Channel','Price','Currency','Basis','Note','URL','Date'],...S.ledger.map(r=>[r.kind,r.channel,r.price,r.cur,r.basis,r.note,r.url,r.date])]);ws4['!cols']=[{wch:8},{wch:28},{wch:10},{wch:9},{wch:14},{wch:36},{wch:30},{wch:14}];X.utils.book_append_sheet(wb,ws4,'Price Ledger');
+ if(f.name){const ws5=X.utils.aoa_to_sheet([['Platform / tool','Use','URL'],...linksFor(f.name,f.asin).map(l=>[l.label,l.use,l.url])]);ws5['!cols']=[{wch:24},{wch:34},{wch:80}];X.utils.book_append_sheet(wb,ws5,'Links')}
+ const ws6=X.utils.aoa_to_sheet([['Type','Text','Owner','Done'],...S.minutes.map(m=>[m.type,m.text,m.owner,m.done?'yes':''])]);ws6['!cols']=[{wch:10},{wch:80},{wch:14},{wch:6}];X.utils.book_append_sheet(wb,ws6,'Minutes');
+ return X.write(wb,{type:'array',bookType:'xlsx'})}
+function ledgerCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';return['type,channel,price,currency,basis,note,url,date',...S.ledger.map(r=>[r.kind,r.channel,r.price,r.cur,r.basis,r.note,r.url,r.date].map(q).join(','))].join('\n')}
+function minutesMd(){const f=S.focus,t=x=>S.minutes.filter(m=>m.type===x).map(m=>`- ${m.type==='task'?(m.done?'[x] ':'[ ] '):''}${m.text}${m.owner?' ('+m.owner+')':''}`).join('\n')||'- (none)';
+ return`# Zynx Boardroom — Minutes\n\nDate: ${todayStr()}\nProduct: ${f?f.name:'—'}\n\n## Decisions\n${t('decision')}\n\n## Tasks\n${t('task')}\n\n## Risks\n${t('risk')}\n\n## Transcript\n${S.chat.filter(m=>m.who!=='sys').map(m=>`**${m.who==='you'?'You':(agById(m.id)||{n:m.id}).n}:** ${m.text}`).join('\n\n')}\n`}
+function autoBrief(){const f=S.focus,cs=calcSummary();if(!f)return'# Product brief\n\n(Focus product set nahi hua.)';return`# Product brief — ${f.name}\n\nDate: ${todayStr()}\n\n## Data room facts\n${Object.entries(focusSummary()).map(([k,v])=>`- ${k}: ${typeof v==='object'?JSON.stringify(v):v}`).join('\n')}\n\n## Calculation\n${cs?'```\n'+JSON.stringify(cs,null,2)+'\n```':'(not run yet)'}\n\n## Price ledger\n${S.ledger.map(r=>`- ${r.kind} · ${r.channel}: ${r.cur} ${r.price} (${r.basis})`).join('\n')||'- (empty)'}\n\n## Links\n${linksFor(f.name,f.asin).map(l=>`- ${l.label}: ${l.url}`).join('\n')}\n\n## Decisions & risks\n${S.minutes.filter(m=>m.type!=='task').map(m=>`- ${m.type}: ${m.text}`).join('\n')||'- (none)'}\n`}
+async function fileData(f){const n=slug(S.focus&&S.focus.name)+'-'+dstamp();switch(f.kind){case'xlsx':return{filename:n+'-workbook.xlsx',data:await buildXlsx()};case'csv_ledger':return{filename:n+'-ledger.csv',data:ledgerCsv()};case'minutes_md':return{filename:n+'-minutes.md',data:minutesMd()};default:return{filename:slug(f.title)+'-'+dstamp()+'.md',data:f.content||autoBrief()}}}
+async function getDL(){if(DL)return DL;try{DL=await claude.use('downloads')}catch(e){DL=null}return DL}
+async function download(f){try{const d=await getDL();if(!d){toast('Download is view me available nahi');return}const x=await fileData(f);const r=await d.save(x);toast(r.status==='saved'?'Saved: '+x.filename:'Delivered')}catch(e){toast(e&&e.code==='declined'?'Download cancel kiya':'Download error: '+((e&&e.message)||e))}}
+function quickFile(kind,title){const f={id:uid(),kind,title,content:'',ts:Date.now()};S.files.push(f);save();renderAll();return f}
+const KIND={xlsx:['XLS','Excel workbook (formulas)'],csv_ledger:['CSV','Price ledger'],minutes_md:['MD','Minutes'],brief_md:['MD','Product brief']};
+
+/* ================= FILES + OUTBOX ================= */
+function renderFiles(){const ob=S.outbox;$('#pane').innerHTML=`<div class="card"><h3>Jaldi banao</h3><div class="row" style="margin-top:8px"><button class="btn" data-qf="xlsx">📊 Workbook</button><button class="btn" data-qf="brief_md">📝 Brief</button><button class="btn" data-qf="csv_ledger">📄 Ledger CSV</button><button class="btn" data-qf="minutes_md">🗒 Minutes</button></div><div class="row" style="margin-top:8px"><button class="btn" data-act="newmail">✉ Email draft</button><button class="btn" data-act="newsheet">▦ Google Sheet</button><button class="btn" data-act="newevent">📅 Follow-up</button></div></div>
+ <h3>Files (${S.files.length})</h3>${S.files.length?S.files.slice().reverse().map(f=>`<div class="card fileitem"><div class="ic">${(KIND[f.kind]||['FILE'])[0]}</div><div class="m"><b>${esc(f.title)}</b><small>${(KIND[f.kind]||[])[1]||''} · ${new Date(f.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</small></div><button class="btn sm pri" data-dl="${f.id}">Download</button><button class="btn sm" data-fdel="${f.id}">✕</button></div>`).join(''):'<p class="empty">Meera ya tum jo file banaoge yahan aayegi. Content download ke time latest room state se banta hai.</p>'}
+ <h3>Outbox (${ob.filter(o=>o.status==='pending').length} pending)</h3><p style="font-size:12px;color:var(--tx3)">Kuch bhi apne aap nahi jaata — har action tumhare button par.</p>${ob.length?ob.slice().reverse().map(outHTML).join(''):'<p class="empty">Outbox khali.</p>'}`}
+const stTag=o=>o.status==='done'?tg('v','done'):o.status==='error'?tg('a','error'):tg('p','pending');
+function outHTML(o){if(o.type==='email')return`<div class="card" data-ob="${o.id}"><div class="row"><b>✉ Email</b>${stTag(o)}</div><label class="f" style="margin-top:6px">To<input data-of="to" value="${esc(o.to)}" placeholder="name@example.com"></label><label class="f" style="margin-top:6px">Subject<input data-of="subject" value="${esc(o.subject)}"></label><label class="f" style="margin-top:6px">Body<textarea data-of="body" rows="6">${esc(o.body)}</textarea></label><label class="sw" style="font-size:12.5px;margin-top:6px">Workbook (.xlsx) attach karo<input type="checkbox" data-of="attach" ${o.attach?'checked':''}></label><div class="row" style="margin-top:8px"><button class="btn pri sm" data-oact="draft">Gmail draft banao</button><button class="btn sm" data-oact="send">Send…</button><button class="btn sm bad" data-oact="del">✕</button></div>${o.result?`<p style="font-size:12px;margin-top:6px;color:var(--tx2)">${esc(o.result)}</p>`:''}</div>`;
+ if(o.type==='sheet')return`<div class="card" data-ob="${o.id}"><div class="row"><b>▦ Google Sheet</b>${stTag(o)}</div><label class="f" style="margin-top:6px">Title<input data-of="title" value="${esc(o.title)}"></label><div class="row" style="margin-top:8px"><button class="btn pri sm" data-oact="sheet">Sheet banao</button><button class="btn sm bad" data-oact="del">✕</button></div>${o.result?`<p style="font-size:12px;margin-top:6px;color:var(--tx2)">${esc(o.result)}</p>`:''}</div>`;
+ return`<div class="card" data-ob="${o.id}"><div class="row"><b>📅 Calendar</b>${stTag(o)}</div><label class="f" style="margin-top:6px">Title<input data-of="title" value="${esc(o.title)}"></label><div class="g2" style="margin-top:6px"><label class="f">Start<input data-of="start" value="${esc(o.start)}"></label><label class="f">End<input data-of="end" value="${esc(o.end)}"></label></div><div class="row" style="margin-top:8px"><button class="btn pri sm" data-oact="event">Calendar me add</button><button class="btn sm bad" data-oact="del">✕</button></div>${o.result?`<p style="font-size:12px;margin-top:6px;color:var(--tx2)">${esc(o.result)}</p>`:''}</div>`}
+
+/* ================= MCP ACTIONS ================= */
+async function mcpSrv(rx){if(!MCP){try{MCP=await claude.use('mcp')}catch(e){MCP=null}}if(!MCP)throw{code:'unavailable',message:'Connectors is view me available nahi'};const l=await MCP.listTools();const s=(l.servers||[]).find(x=>rx.test(x.server));if(!s)throw{code:'server_not_connected',message:'Connector connected nahi hai (Settings → Connectors)'};return s.server}
+const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const mcpErr=e=>e&&e.code==='needs_reauth'?'Connector dobara connect karo (re-auth chahiye).':e&&e.code==='declined'?'Permission nahi di.':((e&&e.message)||String(e));
+async function oact(id,act){const o=S.outbox.find(x=>x.id===id);if(!o)return;if(act==='del'){S.outbox=S.outbox.filter(x=>x!==o);save();renderAll();return}
+ try{if(act==='draft'||act==='send'){if(!o.to&&act==='send'){toast('Send ke liye recipient email chahiye');return}
+   if(act==='send'&&!(await confirmBox('Email SEND karna hai?',`To: ${o.to}\nSubject: ${o.subject}\n\nYe turant Gmail se bhej diya jayega.`,'Haan, bhejo')))return;
+   const s=await mcpSrv(/gmail/i);const input={subject:o.subject,body:o.body};if(o.to)input.to=o.to.split(/[,;\s]+/).filter(Boolean);
+   if(o.attach){const x=await buildXlsx();input.attachments=[{content:b64(x),filename:slug(S.focus&&S.focus.name)+'-workbook.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}]}
+   const r=await MCP.callTool(s,act==='draft'?'create_draft':'send_message',input);o.status='done';o.result=act==='draft'?'Gmail draft ban gaya (Drafts folder me dekho).':'Email bhej diya.'}
+  else if(act==='event'){const s=await mcpSrv(/calendar/i);await MCP.callTool(s,'create_event',{summary:o.title,startTime:o.start,endTime:o.end,description:o.desc||''});o.status='done';o.result='Calendar me add ho gaya.'}
+  else if(act==='sheet'){const s=await mcpSrv(/sheet/i);const sn=['Unit Economics','Price Ledger'];const r=await MCP.callTool(s,'create_spreadsheet',{title:o.title,context:'Amazon FBA product research workbook for the user',sheetNames:sn});const txt=JSON.stringify(r.payload||r.content||'');const id1=(txt.match(/"spreadsheetId"\s*:\s*"([\w-]+)"/)||txt.match(/spreadsheets\/d\/([\w-]+)/)||[])[1];const cv=(txt.match(/conversation_id["\\:\s]+"?([\w-]+)/)||[])[1];
+   if(!id1){o.status='done';o.result='Sheet ban gayi par ID parse nahi hui — Google Sheets me title se dhundo, ya Workbook (.xlsx) download karo.'}else{const cc=ensureCalc(),oo=compute(cc);const ue=[['Input','Value'],['Product',S.focus?S.focus.name:''],['Sell USD',oo.price],['Cost INR',Math.round(oo.costInr)],['Weight kg',oo.kg],['Net/unit USD',+oo.net.toFixed(2)],['Net/unit INR',Math.round(oo.netInr)],['Margin %',+(oo.margin||0).toFixed(1)],['ROI %',+(oo.roi||0).toFixed(1)],['Breakeven price',+oo.be.toFixed(2)]];const lg=[['Type','Channel','Price','Cur','Basis','Note'],...S.ledger.map(r=>[r.kind,r.channel,r.price,r.cur,r.basis,r.note])];
+    const base={spreadsheetId:id1,context:'Fill the FBA research workbook',valueInputOption:'USER_ENTERED'};if(cv)base.conversation_id=cv;await MCP.callTool(s,'modify_sheet_values',Object.assign({},base,{range:'Unit Economics!A1:B'+ue.length,values:ue}));await MCP.callTool(s,'modify_sheet_values',Object.assign({},base,{range:'Price Ledger!A1:F'+lg.length,values:lg}));o.status='done';o.result='Google Sheet ban gayi aur data bhara gaya: https://docs.google.com/spreadsheets/d/'+id1}}
+ }catch(e){o.status='error';o.result=mcpErr(e)}
+ save();renderAll()}
+function confirmBox(t,m,ok){return new Promise(res=>{const r=$('#modalRoot');r.innerHTML=`<div class="modal"><div><h2>${esc(t)}</h2><p style="white-space:pre-wrap;color:var(--tx2)">${esc(m)}</p><div class="row" style="justify-content:flex-end"><button class="btn" id="cn">Cancel</button><button class="btn pri" id="cy">${esc(ok)}</button></div></div></div>`;$('#cn').onclick=()=>{r.innerHTML='';res(false)};$('#cy').onclick=()=>{r.innerHTML='';res(true)}})}
+
+/* ================= SETTINGS / WRAP ================= */
+function openSettings(){const s=S.set;const r=$('#modalRoot');const n=(k,l,st)=>`<label class="f">${l}<input data-sk="${k}" type="number" step="${st||'0.1'}" value="${s[k]}"></label>`;
+ r.innerHTML=`<div class="modal"><div><h2>Room settings</h2><div class="g3">${n('fx','INR per USD','0.1')}${n('ads','Ads %')}${n('ret','Returns %')}${n('freight','Freight $/kg')}${n('duty','Duty %')}${n('costPct','Placeholder cost %')}</div>
+ <label class="sw">Deep thinking (Kabir + Zoya bade model par — slow/costly)<input type="checkbox" id="sdeep" ${s.deep?'checked':''}></label>
+ <label class="sw">Human energy system (agents thakte hain, recharge hote hain)<input type="checkbox" id="sen" ${s.energy?'checked':''}></label>
+ <label class="f">Aapas me discussion — har jawab ke baad max rounds<select id="srd">${[0,1,2,3,4].map(x=>`<option ${s.rounds===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label class="f">Meeting shuru par small talk (rounds, 0 = seedha kaam)<select id="sch">${[0,1,2,3,4,5,6].map(x=>`<option ${s.chat===x?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label class="sw">Camera on ho to agents mujhe dekhein (mood / file) — har message ke saath ek frame<input type="checkbox" id="slk" ${S.ui.look?'checked':''}></label>
+ <label class="sw">Brain apne aap update ho (har 2 turn ke baad)<input type="checkbox" id="sba" ${s.brainAuto?'checked':''}></label>
+ <label class="sw">🎧 Headphone mode (agents bolte waqt bhi mic sune — bina headphone ke echo hoga)<input type="checkbox" id="sdx" ${s.duplex?'checked':''}></label>
+ 
+ <label class="sw">⚡ Fast mode (turant jawab: chhote replies, quick model, director skip)<input type="checkbox" id="sfa" ${s.fast?'checked':''}></label>
+ ${window.gtts?`<label class="sw">⚡ Turant awaaz (browser voice, robotic par zero delay) — OFF rakho to Gemini ki asli awaaz<input type="checkbox" id="siv" ${s.fastv?'checked':''}></label>`:''}
+ <label class="sw">Mic: bolna rukte hi auto-send<input type="checkbox" id="sas" ${s.autoSend?'checked':''}></label>
+ <h3>Awaaz (browser ki voices)</h3>
+ <div class="f"><div style="margin-bottom:4px">Har agent ki awaaz (browser) — alag-alag chuno, ▶ se suno</div>${AG.map(a=>`<div class="row" style="gap:6px;margin:3px 0"><b style="width:54px">${a.n}</b><select data-vm="${a.id}" style="flex:1;min-width:0"><option value="">auto</option>${VOICES.map(v=>`<option value="${esc(v.name)}" ${(s.vmap&&s.vmap[a.id])===v.name?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select><button class="btn sm" data-vt="${a.id}">▶</button></div>`).join('')}</div><button class="btn" id="vcheck">🔊 Sabki awaaz check (har agent bolega + batayega kaun si engine)</button>
+ <label class="f">Speed <input id="srt" type="range" min="0.8" max="1.3" step="0.05" value="${s.rate||1}"></label><div class="row"><button class="btn sm" id="vtest">▶ Voice test</button><span style="font-size:11.5px;color:var(--tx3)">${VOICES.length?VOICES.length+' voices mili':'Is browser me koi voice nahi mili'} — Chrome/Edge me "Google हिन्दी" ya "Neural/Natural" voices sabse achhi hoti hain.</span></div>
+ <h3>Agents (meeting me kaun bole)</h3>${AG.map(a=>`<label class="sw"><span><b style="color:${a.h}">●</b> ${a.n} — ${esc(a.role)}</span><input type="checkbox" data-sag="${a.id}" ${S.muted[a.id]?'':'checked'}></label>`).join('')}
+ <h3>Data</h3><div class="row"><button class="btn" id="bk">Backup (.json)</button><button class="btn" id="rs">Restore</button><button class="btn bad" id="clr">Chat saaf</button><button class="btn bad" id="rst">Sab reset</button></div>
+ <p style="font-size:12px;color:var(--tx3)">Data sirf is browser me save hota hai. Data room: NBC Select (30 Sep 2026), HGTV (6 Jan 2026), MetricsCart (Aug–Sep 2026), Exploding Topics (23 Sep 2026). Mic/camera is room me nahi — typing + captions + optional awaaz (🔊).</p><div class="row" style="justify-content:flex-end"><button class="btn pri" id="sx">Done</button></div></div></div>`;
+ r.querySelectorAll('[data-sk]').forEach(i=>i.oninput=()=>{S.set[i.dataset.sk]=+i.value;save()});$('#sdeep').onchange=e=>{S.set.deep=e.target.checked;save()};
+ r.querySelectorAll('[data-sag]').forEach(i=>i.onchange=()=>{S.muted[i.dataset.sag]=!i.checked;save();renderStage()});
+ $('#sen').onchange=e=>{S.set.energy=e.target.checked;save();renderEnergy()};$('#srd').onchange=e=>{S.set.rounds=+e.target.value;save()};if($('#siv'))$('#siv').onchange=e=>{S.set.fastv=e.target.checked;save();toast(e.target.checked?'⚡ Turant awaaz ON':'Gemini voice ON')};$('#sdx').onchange=e=>{S.set.duplex=e.target.checked;save()};$('#sfa').onchange=e=>{S.set.fast=e.target.checked;save();toast(e.target.checked?'⚡ Fast mode ON':'Deep mode (dheema par detailed)')};$('#sch').onchange=e=>{S.set.chat=+e.target.value;save()};$('#slk').onchange=e=>{S.ui.look=e.target.checked;save();attachSelf()};$('#sba').onchange=e=>{S.set.brainAuto=e.target.checked;save()};$('#sas').onchange=e=>{S.set.autoSend=e.target.checked;save()};document.querySelectorAll('[data-vm]').forEach(el=>el.onchange=()=>{S.set.vmap=S.set.vmap||{};S.set.vmap[el.dataset.vm]=el.value;save()});document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=async()=>{try{speechSynthesis.cancel()}catch(x){}const a=agById(b.dataset.vt);const lab=await speakBrowser(a,'Namaste, main '+a.n+' hoon. Ye meri awaaz hai.');toast(a.n+': '+lab)});$('#vcheck').onclick=()=>{$('#modalRoot').innerHTML='';voiceTest()};$('#srt').oninput=e=>{S.set.rate=+e.target.value;save()};
+ $('#vtest').onclick=()=>{$('#modalRoot').innerHTML='';voiceTest()};
+ $('#sx').onclick=()=>{r.innerHTML='';renderAll()};
+ $('#bk').onclick=async()=>{const d=await getDL();if(!d)return toast('Download unavailable');try{await d.save({filename:'zynx-boardroom-backup-'+dstamp()+'.json',data:JSON.stringify(S)})}catch(e){}};
+ $('#rs').onclick=()=>$('#restore').click();
+ $('#clr').onclick=async()=>{if(await confirmBox('Chat saaf karein?','Sirf conversation hategi; ledger/files/minutes rahenge.','Saaf karo')){S.chat=[];save();r.innerHTML='';renderAll()}};
+ $('#rst').onclick=async()=>{if(await confirmBox('Sab reset?','Chat, ledger, files, minutes, outbox, settings — sab hat jayega.','Haan reset')){S=DEF();save();r.innerHTML='';init2()}}}
+async function wrapUp(){if(RUN)return toast('Pehle current turn khatam / stop karo');if(!S.chat.length)return toast('Meeting abhi shuru hi nahi hui');sys('Meeting wrap-up…');converse('Meeting khatam kar rahe hain.',[{id:'isha',ask:'Meeting ka 4-5 line closing summary do: kya decide hua, kya unverified hai, aur agla ek step. Decision add_minute se likho.'},{id:'naina',ask:'Wrap-up: queue_file se xlsx workbook + minutes_md queue karo (aur brief_md agar focus product hai), tasks add_minute se likho. Bolo ki kuch bheja nahi gaya, sab Files tab me hai.'}]);S.ui.tab='files'}
+
+/* ================= BRAIN PANEL ================= */
+function renderBrain(){const B=S.brain;const vt=v=>v==='Proceed'?tg('v','Proceed'):v==='Stop'?tg('a','Stop'):v?tg('c',v):'';
+ $('#pane').innerHTML=`<div class="card"><b>🧠 Team Brain</b><p style="font-size:12.5px;color:var(--tx2);margin-top:4px">Meeting ki sab baat-cheet, ledger, files, minutes aur ye yaad ki hui cheezein is browser me apne aap save rehti hain. Agents agli meeting me ise naturally yaad rakhte hain.${S.brainAt?' Last update: '+new Date(S.brainAt).toLocaleString('en-IN'):''}</p><div class="row" style="margin-top:8px"><button class="btn pri sm" data-act="brainnow">🧠 Abhi brain update</button><button class="btn sm" data-act="newmeet">＋ Nayi meeting (purani save)</button></div></div>
+ <div class="card"><h3>Mujhe kya pata hai (${B.facts.length})</h3>${B.facts.length?B.facts.slice().reverse().map(f=>`<div class="row" style="margin-top:6px;flex-wrap:nowrap;align-items:flex-start"><span>•</span><span class="grow">${esc(f.t)}</span><button class="btn sm" data-fdelb="${f.id}" title="Bhool jao">✕</button></div>`).join(''):'<p class="empty" style="padding:8px">Abhi kuch yaad nahi — baat karte raho, ya "Abhi brain update" dabao.</p>'}<div class="row" style="margin-top:8px"><input id="fnew" placeholder="Khud kuch yaad karwao…" style="flex:1"><button class="btn sm" data-act="factadd">Yaad rakho</button></div></div>
+ <div class="card"><h3>Products jo dekhe (${B.products.length})</h3>${B.products.length?B.products.slice().reverse().map(p=>`<div class="row" style="margin-top:6px;flex-wrap:nowrap;align-items:flex-start"><span class="grow"><b>${esc(p.name)}</b> ${vt(p.verdict)}<br><small style="color:var(--tx3)">${esc(p.notes||'')}</small></span><button class="btn sm" data-pdelb="${p.id}">✕</button></div>`).join(''):'<p class="empty" style="padding:8px">Koi product abhi tak nahi.</p>'}</div>
+ <div class="card"><h3>Purani meetings (${S.history.length})</h3>${S.history.length?S.history.slice().reverse().map(h=>`<div class="row" style="margin-top:6px;flex-wrap:nowrap;align-items:flex-start"><span class="grow"><b>${esc(h.title)}</b> <small style="color:var(--tx3)">${esc(h.date)}</small><br><small style="color:var(--tx2)">${esc(h.summary||'')}</small></span><button class="btn sm" data-hdl="${h.id}">📄 .md</button></div>`).join(''):'<p class="empty" style="padding:8px">Abhi koi archive nahi.</p>'}</div>
+ <button class="btn bad" data-act="brainclr">Poora brain saaf</button>`}
+
+/* ================= WIRING ================= */
+const AGENDA=[['👋 Meeting shuru',()=>startMeeting(),1],['▶ Full review',()=>fullReview(),1],['Kahan bik raha / kis price',()=>quick('Is product ka marketplace aur price picture batao',[{id:'zoya',ask:'Kahan kahan bik raha hai, kis price par (data room + ledger), missing platforms ke links aur user kya paste kare.'}]),1],['Sourcing (India)',()=>quick('India sourcing batao',[{id:'meera',ask:'Sourcing plan: kahan se, quote kaise lein, MOQ/sample/GST/HS checklist; ledger me jo hai wahi batao.'}]),1],['Calculation',()=>quick('Poori calculation karo',[{id:'kabir',ask:'run_calc se poori calculation + sensitivity + batch; placeholder ho to bolo.'}]),1],['Risk check',()=>quick('Risks batao',[{id:'aarav',ask:'Risk hat: pre-mortem top risks aur verify steps; add_minute risk.'}]),1],['Decision',()=>quick('Final decision check',[{id:'zoya',ask:'Strategy hat: bias check + Decision Check Proceed/Verify/Stop + next experiment.'}]),1],['🗣 Aapas me discuss',()=>discussNow(),1],['☕ Chai break',()=>chaiBreak(),0],['Files + Email pack',()=>quick('Files aur email banao',[{id:'meera',ask:'Ops hat: xlsx workbook, brief_md, minutes_md queue karo aur ek summary email draft queue_email; recipient pucho agar pata nahi.'}]),1]];
+function quick(t,plan){if(RUN)return toast('Ek turn chal raha hai — Stop dabao ya ruko');if(!S.focus&&plan[0].id!=='aarav'){sys('Pehle product batao ya Dossier se choose karo.');return}sys('Agenda: '+t);converse(t,plan)}
+function renderAgenda(){$('#agenda').innerHTML=AGENDA.map((a,i)=>`<button class="pill" data-lock="${a[2]}" data-ag-i="${i}">${a[0]}</button>`).join('')}
+function renderThumbs(){const t=$('#thumbs');t.hidden=!PIMG.length;t.innerHTML=PIMG.map((b,i)=>`<img alt="attached" src="${URL.createObjectURL(b)}" data-rmimg="${i}" title="Hatane ke liye tap karo">`).join('')}
+async function sendUser(text){text=(text||'').trim();if(!text&&!PIMG.length)return;if(RUN||presActive()){sys('(beech me bola — agents ruk gaye)');stopRun();await waitIdle()}addChat({who:'you',text:text||'(screenshot bheji)'});S.ui.tab='chat';renderAll();converse(text||'Screenshot dekho')}
+function applyTheme(){const t=S.ui.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
+function importCsv(){const r=$('#modalRoot');r.innerHTML=`<div class="modal"><div><h2>Ledger CSV paste</h2><p style="font-size:12.5px;color:var(--tx2)">Columns: type(buy/sell), channel, price, currency(INR/USD), note — ek row ek line.</p><textarea id="csvt" rows="8" placeholder="buy,IndiaMART supplier A,185,INR,MOQ 100&#10;sell,Walmart,24.99,USD,"></textarea><div class="row" style="justify-content:flex-end"><button class="btn" id="cn">Cancel</button><button class="btn pri" id="cy">Import</button></div></div></div>`;$('#cn').onclick=()=>r.innerHTML='';$('#cy').onclick=()=>{let n=0;$('#csvt').value.split(/\r?\n/).forEach(l=>{const p=l.split(',').map(x=>x.trim());if(p.length<3)return;const k=/^s/i.test(p[0])?'sell':'buy',pr=parseFloat(p[2]);if(isNaN(pr))return;S.ledger.push({id:uid(),kind:k,channel:p[1],price:pr,cur:/usd|\$/i.test(p[3]||'')?'USD':'INR',basis:'import',note:p.slice(4).join(','),url:'',date:todayStr(),product:S.focus?S.focus.name:''});n++});if(n){const c=ensureCalc();const bb=bestBuyUsd();if(bb&&c.costBasis==='placeholder'){c.cost=+(bb.u*(c.costCur==='INR'?S.set.fx:1)).toFixed(2);c.costBasis='ledger'}}save();r.innerHTML='';toast(n+' rows import hue');renderAll()}}
+document.addEventListener('click',async e=>{const t=e.target.closest('button,a,[data-send],[data-tab]');if(!t)return;const d=t.dataset;
+ if(d.tab){S.ui.tab=d.tab;save();renderAll();return}
+ if(d.send){sendUser(d.send);return}
+ if(d.agI!=null){AGENDA[+d.agI][1]();return}
+ if(d.batt){S.energy[d.batt]=Math.min(100,en(d.batt)+30);save();renderEnergy();toast('☕ '+agById(d.batt).n+' recharge (+30)');return}
+ if(d.fdelb){S.brain.facts=S.brain.facts.filter(f=>f.id!==d.fdelb);save();renderBrain();return}
+ if(d.pdelb){S.brain.products=S.brain.products.filter(f=>f.id!==d.pdelb);save();renderBrain();return}
+ if(d.hdl){const h=S.history.find(x=>x.id===d.hdl);if(h){const md='# '+h.title+' — '+h.date+'\n\n'+(h.summary?'Summary: '+h.summary+'\n\n':'')+h.chat.map(m=>'**'+(m.who==='you'?'You':(agById(m.id)||{n:m.id}).n)+':** '+m.text).join('\n\n');const d2=await getDL();if(d2)try{await d2.save({filename:slug(h.title)+'-'+dstamp()+'-meeting.md',data:md})}catch(x){}}return}
+ if(d.mute){S.muted[d.mute]=!S.muted[d.mute];save();renderStage();return}
+ if(d.ds){DS=d.ds;DQ='';renderDossier();return}
+ if(d.focus){const p=BASE.find(x=>x.id===d.focus);if(p){setFocus(Object.assign({},p),true);toast('Focus: '+p.name)}return}
+ if(d.ldel){S.ledger=S.ledger.filter(r=>r.id!==d.ldel);save();renderLedger();return}
+ if(d.mdone){const m=S.minutes.find(x=>x.id===d.mdone);if(m){m.done=!m.done;save();renderAll()}return}
+ if(d.mdel){S.minutes=S.minutes.filter(x=>x.id!==d.mdel);save();renderAll();return}
+ if(d.rmimg!=null){PIMG.splice(+d.rmimg,1);renderThumbs();return}
+ if(d.qf){const f=quickFile(d.qf,{xlsx:'Product workbook',brief_md:'Product brief',csv_ledger:'Price ledger',minutes_md:'Meeting minutes'}[d.qf]);download(f);return}
+ if(d.dl){const f=S.files.find(x=>x.id===d.dl);if(f)download(f);return}
+ if(d.fdel){S.files=S.files.filter(x=>x.id!==d.fdel);save();renderAll();return}
+ if(d.oact){const o=t.closest('[data-ob]');if(o)oact(o.dataset.ob,d.oact);return}
+ if(d.act){const a=d.act;
+  if(a==='dsearch'){DQ=($('#dq')||{}).value||'';renderDossier()}
+  else if(a==='ownfocus'){const n=(($('#dq')||{}).value||DQ||'').trim();if(!n)return toast('Pehle naam likho');DQ=n;focusFromTool(n,'');S.ui.tab='dossier';renderAll()}
+  else if(a==='brainnow'){toast('Brain update ho raha hai…');brainUpdate(true)}
+  else if(a==='newmeet')newMeeting();
+  else if(a==='factadd'){const v=($('#fnew')||{}).value.trim();if(v){S.brain.facts.push({id:uid(),t:v.slice(0,220),ts:Date.now()});save();renderBrain()}}
+  else if(a==='brainclr'){if(await confirmBox('Poora brain saaf?','Saari yaad ki hui cheezein aur products hat jayenge (chat/ledger/files nahi).','Haan saaf karo')){S.brain={facts:[],products:[]};save();renderBrain()}}
+  else if(a==='unfocus'){S.focus=null;save();renderAll()}
+  else if(a==='mkxlsx'){const f=quickFile('xlsx','Product workbook');download(f)}
+  else if(a==='ladd'){const p=parseFloat($('#lp').value);if(isNaN(p)||!$('#lc').value.trim())return toast('Channel aur price daalo');S.ledger.push({id:uid(),kind:$('#lk').value,channel:$('#lc').value.trim(),price:p,cur:$('#lcu').value,basis:'user',note:$('#ln').value.trim(),url:'',date:todayStr(),product:S.focus?S.focus.name:''});if($('#lk').value==='buy'){syncFocusToCalc(false)}save();renderAll()}
+  else if(a==='limp')importCsv();
+  else if(a==='lcsv'){const d2=await getDL();if(d2&&S.ledger.length)try{await d2.save({filename:'zynx-ledger-'+dstamp()+'.csv',data:ledgerCsv()})}catch(x){}else toast('Ledger khali')}
+  else if(a==='madd'){const v=$('#mnew').value.trim();if(!v)return;S.minutes.push({id:uid(),type:$('#mty').value,text:v,owner:'You',done:false,ts:Date.now()});save();renderAll()}
+  else if(a==='mmd'){download(quickFile('minutes_md','Meeting minutes'))}
+  else if(a==='newmail'){S.outbox.push({id:uid(),type:'email',to:'',subject:'Product research — '+(S.focus?S.focus.name:''),body:S.focus?autoBrief().replace(/[#*`]/g,''):'',attach:false,status:'pending',ts:Date.now()});save();renderAll()}
+  else if(a==='newsheet'){S.outbox.push({id:uid(),type:'sheet',title:'Zynx — '+(S.focus?S.focus.name:'research')+' '+dstamp(),status:'pending',ts:Date.now()});save();renderAll()}
+  else if(a==='newevent'){const d0=new Date(Date.now()+864e5);const iso=h=>d0.toISOString().slice(0,10)+'T'+h+':00:00';S.outbox.push({id:uid(),type:'event',title:'Zynx follow-up: '+(S.focus?S.focus.name:'product'),start:iso('11'),end:iso('12'),desc:'',status:'pending',ts:Date.now()});save();renderAll()}
+  return}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.ff){const f=S.focus;if(!f)return;const k=t.dataset.ff,c=ensureCalc();if(k==='note'){f.custom=f.custom||{};f.custom.mynote=t.value}else{const v=t.value===''?null:+t.value;if(k==='kg'){f.kg=v;f.kgBasis=v==null?'default':'user';c.kg=v==null?.5:v;c.kgBasis=f.kgBasis}else if(k==='price'){f.price=v;c.price=v;c.priceBasis='user'}else f[k]=v}save();$('#focusChip').innerHTML='Focus: <b>'+esc(f.name)+'</b>'}
+ else if(t.dataset.ck){const c=ensureCalc(),k=t.dataset.ck;if(k==='costCur')c.costCur=t.value;else if(k==='cost'){c.cost=t.value===''?null:+t.value;c.costBasis=t.value===''?'placeholder':'user'}else{c[k]=t.value===''?(k==='fba'?null:0):+t.value;if(k==='price')c.priceBasis='user';if(k==='kg')c.kgBasis='user'}save();numRes()}
+ else if(t.dataset.of){const o=S.outbox.find(x=>x.id===(t.closest('[data-ob]')||{dataset:{}}).dataset.ob);if(o){o[t.dataset.of]=t.type==='checkbox'?t.checked:t.value;save()}}
+ else if(t.id==='inp'){t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'}});
+document.addEventListener('change',e=>{if(e.target.dataset.of==='attach'||e.target.dataset.ck==='costCur'){e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const v=$('#inp').value;$('#inp').value='';$('#inp').style.height='auto';sendUser(v)}});
+$('#bSend').onclick=()=>{const v=$('#inp').value;$('#inp').value='';$('#inp').style.height='auto';sendUser(v)};
+$('#bStop').onclick=stopRun;$('#bLeave').onclick=wrapUp;
+$('#bCC').onclick=()=>{S.ui.cc=!S.ui.cc;$('#bCC').classList.toggle('on',S.ui.cc);$('#bCC').setAttribute('aria-pressed',S.ui.cc);if(!S.ui.cc)$('#cc').hidden=true;save()};
+$('#bVoice').onclick=()=>{S.ui.voice=!S.ui.voice;$('#bVoice').classList.toggle('on',S.ui.voice);$('#bVoice').setAttribute('aria-pressed',S.ui.voice);if(!S.ui.voice){stopAudio();presStop(true)}save();toast(S.ui.voice?'Agents ki awaaz ON (browser TTS)':'Awaaz OFF')};
+$('#bLay').onclick=()=>{S.ui.layout=S.ui.layout==='grid'?'spot':'grid';save();renderStage()};
+$('#bPanel').onclick=()=>$('#side').classList.toggle('open');
+$('#btnSet').onclick=openSettings;
+$('#btnTheme').onclick=()=>{S.ui.theme={auto:'dark',dark:'light',light:'auto'}[S.ui.theme];applyTheme();save();toast('Theme: '+S.ui.theme)};
+$('#bAttach').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let max=4;try{LIM=LIM||await SAMPLE.limits();max=(LIM.images&&LIM.images.maxCount)||0}catch(x){}if(!max)return toast('Image attach is view me available nahi');PIMG=PIMG.concat(fs).slice(0,max);renderThumbs();toast('Screenshot attach hui — ab message bhejo (Aarav padhega)')};
+$('#restore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());S=Object.assign(DEF(),o);save();$('#modalRoot').innerHTML='';init2();toast('Restore ho gaya')}catch(x){toast('Backup file galat hai')}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const r=$('#modalRoot');if(r.firstChild)r.innerHTML=''}});
+function tick(){const s=Math.floor((Date.now()-S.t0)/1000);$('#timer').textContent=String(Math.floor(s/3600)?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function init2(){applyTheme();renderStage();renderAgenda();renderAll();$('#bCC').classList.toggle('on',S.ui.cc);$('#bVoice').classList.toggle('on',S.ui.voice);$('#bPanel').style.display=matchMedia('(max-width:980px)').matches?'':'none';tick()}
+setInterval(tick,1000);
+matchMedia('(max-width:980px)').addEventListener&&matchMedia('(max-width:980px)').addEventListener('change',()=>{$('#bPanel').style.display=matchMedia('(max-width:980px)').matches?'':'none'});
+
+/* ================= MIC (dictation) ================= */
+window.zBarge=()=>{if(S.set.duplex&&voiceBusy())stopRun()};
+let DICT=null,micBase='',micOn=false,silT=0,micLive=false,sentRecent='',resuming=false;
+const voiceBusy=()=>!!(RUN||presActive()||(window.gVoiceBusy&&window.gVoiceBusy())||(window.speechSynthesis&&speechSynthesis.speaking));
+const micGated=()=>!S.set.duplex&&voiceBusy();
+const paintMic=()=>{const b=$('#bMic');if(b)b.classList.toggle('on',micLive)};
+function micFlush(){const v=$('#inp').value.trim();if(!v)return;sentRecent=v.toLowerCase();micBase='';$('#inp').value='';$('#inp').style.height='auto';sendUser(v)}
+function micFresh(t){t=(t||'').trim();if(!sentRecent||!t)return t;const n=t.toLowerCase();if(n===sentRecent||sentRecent.endsWith(n)||sentRecent.includes(n))return'';if(n.startsWith(sentRecent))return t.slice(sentRecent.length).trim();sentRecent='';return t}
+function micSilence(){clearTimeout(silT);if(!S.set.autoSend)return;silT=setTimeout(()=>{if(!(DICT&&DICT.active()&&$('#inp').value.trim()))return;if(!window.gDict)micFlush();else{micOn=true;DICT.stop().catch(()=>{})}},S.set.fast?1000:1700)}
+async function micResume(){if(resuming||!DICT)return;resuming=true;try{for(let i=0;i<480&&micLive;i++){if(S.set.duplex||!voiceBusy())break;await new Promise(r=>setTimeout(r,250))}
+ if(!micLive||DICT.active())return;await new Promise(r=>setTimeout(r,300));if(!micLive||DICT.active())return;micBase='';
+ try{await DICT.start({language:'hi-IN'})}catch(e){await DICT.start()}}
+ catch(e){micLive=false;paintMic();toast('Mic khud dobara on nahi hua ('+((e&&(e.message||e.code))||e)+') — 🎙 phir se dabao')}finally{resuming=false}}
+async function initMic(){try{DICT=await claude.use('dictation')}catch(e){DICT=null}
+ if(!DICT){return}$('#bMic').hidden=false;
+ DICT.onPartial(({text})=>{if(S.set.duplex&&voiceBusy()&&(text||'').trim().length>3){stopRun()}if(micGated())return;const t=micFresh(text);if(!t)return;$('#inp').value=(micBase+' '+t).trim();$('#inp').dispatchEvent(new Event('input'));micSilence()});
+ DICT.onFinal(({text})=>{if(S.set.duplex&&voiceBusy()&&(text||'').trim().length>3){stopRun()}if(micGated())return;const t=micFresh(text);if(!t)return;micBase=(micBase+' '+t).trim();$('#inp').value=micBase;$('#inp').dispatchEvent(new Event('input'));micSilence()});
+ DICT.onState(({state,reason})=>{const on=state==='listening'||state==='starting';$('#bMic').classList.toggle('rec',on);$('#bMic').setAttribute('aria-pressed',on||micLive);$('#t-you').classList.toggle('speaking',state==='listening');setTile('you',state==='listening'?'speaking':'idle',state==='listening'?'sun raha hai…':'');
+  if(state==='idle'){clearTimeout(silT);const v=$('#inp').value.trim();if(micOn||v){micOn=false;if(v&&reason!=='not_granted'&&reason!=='dismissed'){micFlush()}else if(reason==='not_granted'||reason==='dismissed')toast('Mic permission nahi mili — typing use karo')}
+   if(micLive){if(reason==='not_granted'||reason==='dismissed'||reason==='hidden'||reason==='viewer_stopped'){micLive=false;paintMic();try{window.gDict&&gDict.release&&gDict.release()}catch(e){}}else micResume()}}})}
+function micToggle(){if(!DICT)return;if(micLive||DICT.active()){micLive=false;paintMic();micOn=!!$('#inp').value.trim();DICT.stop().catch(()=>{}).then(()=>{try{window.gDict&&gDict.release&&gDict.release()}catch(e){}});toast('🎙 Mic BAND');return}
+ micBase=$('#inp').value.trim();micOn=true;micLive=true;paintMic();sentRecent='';const p=DICT.start({language:'hi-IN'});
+ if(RUN||presActive())stopRun();else stopAudio();
+ p.catch(e=>{if(e&&(e.code==='unavailable'||e.code==='invalid_argument')){DICT.start().catch(e2=>{micOn=false;micLive=false;paintMic();toast('Mic available nahi: '+(e2.message||e2.code))})}else{micOn=false;micLive=false;paintMic();toast((e&&e.message)||'Mic error',9000)}});
+ if(!S.ui.voice){S.ui.voice=true;$('#bVoice').classList.add('on');save()}
+ toast('🎙 Mic ON — jab tak tum band na karo chalu rahega. Agents bolte waqt mic pause rehta hai (headphone ho to Settings me 🎧 on karo). Space = on/off.',5200)}
+$('#bMic').onclick=micToggle;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&DICT&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement.tagName)&&!$('#modalRoot').firstChild){e.preventDefault();micToggle()}});
+initMic();
+
+/* ================= CAMERA ================= */
+const CAM={stream:null};
+function attachSelf(){const v=$('#selfv'),t=$('#t-you');if(!v||!t)return;if(CAM.stream){v.srcObject=CAM.stream;v.hidden=false;t.classList.add('cam');try{v.play&&v.play().catch(()=>{})}catch(e){}}else{v.hidden=true;t.classList.remove('cam')}$('#bCam').classList.toggle('on',!!CAM.stream);$('#bLook').hidden=!CAM.stream;const st=$('#s-you');if(st&&CAM.stream)st.textContent=S.ui.look?'📷 camera ON · agents dekh sakte hain':'📷 camera ON · private (👁 se dikhao)'}
+async function camToggle(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null;attachSelf();const st=$('#s-you');if(st)st.textContent='';toast('Camera band');return}
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){toast('Is browser/view me camera available nahi');return}
+ try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});attachSelf();toast(S.ui.look?'📷 Camera ON — agents tumhe dekh sakte hain (mood / file). Band karna ho to 📷 dubara dabao.':'📷 Camera ON (private) — kuch dikhana ho to 👁 dabao.',5200)}
+ catch(e){const n=e&&e.name;toast(n==='NotAllowedError'||n==='SecurityError'?'Camera BLOCK hai — address bar me 🔒/📷 icon → Camera → Allow, phir reload. (Claude.ai ke andar block ho sakta hai — Gemini file seedha Chrome me kholo.)':n==='NotFoundError'?'Camera nahi mila':'Camera error: '+((e&&e.message)||n),9000)}}
+async function grabFrame(){const v=$('#selfv');if(!CAM.stream||!v||!v.videoWidth)return null;const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);return new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.75))}
+$('#bCam').onclick=camToggle;
+$('#bLook').onclick=async()=>{const b=await grabFrame();if(!b)return toast('Frame nahi mila — camera ko ek second do, phir try karo');let max=0;try{LIM=LIM||await SAMPLE.limits();max=(LIM.images&&LIM.images.maxCount)||0}catch(x){}if(!max)return toast('Image bhejna is view me available nahi');PIMG=PIMG.concat([b]).slice(0,max);renderThumbs();toast('👁 Frame ready — kuch bolo/likho aur Send karo (Aarav file padhega)');$('#inp').focus()};
+(async function boot(){S.chat=S.chat.filter(m=>!m.hide);if(!S.set.vmig){S.set.vmig=1;S.ui.voice=true;save()}init2();try{SAMPLE=await claude.use('sample')}catch(e){SAMPLE=null}
+ if(!SAMPLE){$('#bSend').disabled=true;sys('Is view me Claude sampling available nahi — agents bol nahi sakte. Dossier, Numbers, Ledger aur Files phir bhi kaam karte hain.')}
+ else{try{LIM=await SAMPLE.limits()}catch(e){}}
+ S.chat=S.chat.filter(m=>!(m.who==='sys'&&/Meeting dobara khuli/.test(m.text)));if(S.chat.length)sys('🧠 Meeting dobara khuli — purani chat, ledger, files wapas hain. Brain me '+S.brain.facts.length+' baatein, '+S.brain.products.length+' products, '+S.history.length+' purani meetings yaad hain.');
+ renderChat(true)})();
+
+</script>
+<script>
+/* ============ GEMINI EDITION: overrides (runs AFTER the app) ============ */
+(function(){
+const _utter=utter,_oact=oact;
+let AC2=null,epoch=0,pend=0,playing=false,playQ=Promise.resolve(),curSrc=null,buf='',bufAg=null,errShown=false;
+const ctx2=()=>{AC2=AC2||new(window.AudioContext||window.webkitAudioContext)();if(AC2.state==='suspended')AC2.resume();return AC2};
+const STYLE={aarav:'a calm, thoughtful, confident male analyst',zoya:'a bright, quick, friendly woman',meera:'a warm, practical woman',kabir:'a firm, precise, no-nonsense man',rohan:'a calm, cautious, serious man',isha:'a young, sharp, curious woman',naina:'a friendly, organised woman'};
+const styleFor=id=>{const e=S.set.energy?en(id):100;return STYLE[id]+', speaking natural conversational Hinglish (Hindi-English mix) like a colleague in a live meeting, not robotic'+(e<25?', slightly tired and a little slower':'')};
+const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+function pcmToBuf(bytes){let off=0;if(bytes.length>44&&bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70)off=44;const n=(bytes.length-off)>>1,c=ctx2(),ab=c.createBuffer(1,n,24000),ch=ab.getChannelData(0),dv=new DataView(bytes.buffer,bytes.byteOffset+off,n*2);for(let i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;return ab}
+const TX={tries:2,maxWait:7000,kind:'tts'};
+async function gtts(text,agId){const voice=GC.voices[agId]||DEFV[agId]||'Kore',style=styleFor(agId);let data=null,lastErr=null;
+ try{const r=await gfetch('interactions',{model:GC.mTts,input:[{type:'user_input',content:[{type:'text',text,annotations:[{type:'speech_metadata',style}]}]}],response_format:{type:'audio',mime_type:'audio/l16',sample_rate:24000},generation_config:{speech_config:[{voice}]},stream:false},undefined,undefined,Object.assign({agent:agId},TX));const j=await r.json();
+  const find=o=>{if(!o||typeof o!=='object')return null;if(o.type==='audio'&&typeof o.data==='string')return o.data;for(const k in o){const f=find(o[k]);if(f)return f}return null};data=find(j.steps||j)}catch(e){lastErr=e;if(e.code==='rate_limited'||e.code==='not_granted')throw e}
+ if(!data){const r=await gfetch(`models/${GC.mTts}:generateContent`,{contents:[{parts:[{text:style+': '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}},undefined,undefined,Object.assign({agent:agId},TX));const j=await r.json();const p=(((j.candidates||[])[0]||{}).content||{}).parts||[];const ip=p.find(x=>x.inlineData);data=ip&&ip.inlineData.data}
+ if(!data)throw lastErr||{code:'empty_completion',message:'TTS audio nahi mila'};return pcmToBuf(unb64(data))}
+const playBuf=ab=>new Promise(res=>{const c=ctx2(),s=c.createBufferSource();s.buffer=ab;s.connect(c.destination);curSrc=s;playing=true;s.onended=()=>{playing=false;curSrc=null;res()};s.start()});
+let genQ=Promise.resolve();
+function enqueue(ag,txt){const ep=epoch;pend++;const p=(genQ=genQ.then(()=>ep!==epoch?null:gtts(txt,ag.id),()=>ep!==epoch?null:gtts(txt,ag.id))).catch(e=>{const q=e&&e.code==='rate_limited';if(!errShown||Date.now()-errShown>20000){errShown=Date.now();toast(q?'Gemini awaaz ki free limit — is line me browser voice. Paid key lagao ya rounds kam karo':'Gemini voice error ('+(e.message||e.code)+') — browser voice',6000)}return{fallback:true}});
+ playQ=playQ.then(async()=>{const b=await p;pend--;if(ep!==epoch)return;if(b&&b.fallback){_utter(ag,txt);return}if(b)await playBuf(b)})}
+const flush=()=>{if(buf.trim()&&bufAg)enqueue(bufAg,buf.trim());buf=''};window.flushVoice=flush;window.gVoiceBusy=()=>pend>0||playing||buf.length>0;
+try{Object.defineProperty(window,'zFast',{get:()=>{try{return !!S.set.fast}catch(e){return false}}})}catch(e){}
+utter=function(ag,txt){if(!S.ui.voice)return;if(!GC.tts||!GC.key||(S.set.fast&&S.set.fastv))return _utter(ag,txt);const s=speakable(txt);if(s.length<2)return;if(bufAg&&bufAg.id!==ag.id)flush();bufAg=ag;buf+=(buf?' ':'')+s;if(buf.length>=260)flush()};
+voiceIdle=async function(){flush();for(let i=0;i<600;i++){if(pend===0&&!playing&&!(('speechSynthesis'in window)&&speechSynthesis.speaking))return;if(RUN&&RUN.stop)return;await new Promise(r=>setTimeout(r,150))}};
+window.stopAudio=function(){epoch++;pend=0;buf='';try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;playing=false;playQ=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}};
+stopRun=function(){if(RUN){RUN.stop=true;try{RUN.ac.abort()}catch(e){}}stopAudio();presStop()};
+voiceGen=function(ag,txt){const s=speakable(txt);if(s.length<2||!GC.tts||!GC.key||(S.set.fast&&S.set.fastv))return Promise.resolve({browser:true});const ep=epoch;const run=()=>ep!==epoch?null:gtts(s,ag.id);genQ=genQ.then(run,run);return genQ.catch(e=>{const q=e&&e.code==='rate_limited';if(!errShown||Date.now()-errShown>20000){errShown=Date.now();toast(q?'Gemini awaaz ki free limit — is line me browser voice (alag awaaz). Paid key lagao ya fast/browser voice use karo':'Gemini voice error ('+(e.message||e.code)+') — browser voice',6000)}return{fallback:true,why:(e&&(e.message||e.code))||'error'}})};
+voicePlay=async function(ag,txt,gen){const ep=epoch;const g=await gen;if(ep!==epoch)return'cancelled';if(g&&g.duration){await playBuf(g);return'Gemini '+(GC.voices[ag.id]||DEFV[ag.id])}const lab=await speakBrowser(ag,txt);return lab+(g&&g.fallback?' (Gemini fail: '+String(g.why).slice(0,60)+')':'')};
+/* email / sheet / calendar without connectors: open Google's own compose/create pages */
+oact=async function(id,act){const o=S.outbox.find(x=>x.id===id);if(!o||act==='del')return _oact(id,act);const E=encodeURIComponent;
+ if(o.type==='email'){window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+E(o.to||'')+'&su='+E(o.subject||'')+'&body='+E((o.body||'').slice(0,1800)),'_blank');o.status='done';o.result='Gmail compose khul gaya — wahan se tum send karo.'+(o.attach?' Workbook attach karne ke liye Files tab se download karo.':'')}
+ else if(o.type==='sheet'){await download({kind:'xlsx',title:'wb'});window.open('https://docs.google.com/spreadsheets/create','_blank');o.status='done';o.result='Excel download hua; naya Google Sheet khula — File → Import → Upload se daalo.'}
+ else{const d=s=>String(s||'').replace(/[-:]/g,'').slice(0,15);window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+E(o.title)+'&dates='+d(o.start)+'/'+d(o.end)+'&details='+E(o.desc||''),'_blank');o.status='done';o.result='Google Calendar khul gaya — Save dabao.'}
+ save();renderAll()};
+/* live web search tool (Google Search grounding through Gemini) */
+TD.web_search={description:'LIVE web lookup via Google Search (through Gemini). Use for current prices, where a product is sold, availability, supplier price ranges, competitor listings. Returns an answer plus source titles/links. Treat results as unverified until the user confirms; always cite the sources and date.',inputSchema:{type:'object',properties:{query:{type:'string',description:'specific search question, e.g. "Cascade Platinum Plus 57 count price Walmart Target Amazon"'}},required:['query']},execute:async(i)=>{try{return await gWebSearch(String(i.query).slice(0,300),RUN&&RUN.ac.signal)}catch(e){return{error:e.message||e.code}}}};
+['aarav','zoya','meera'].forEach(id=>{const a=agById(id);if(a&&!a.tools.includes('web_search'))a.tools.push('web_search')});
+/* ---- Gemini settings modal ---- */
+async function detect(){const r=await gfetch('models?pageSize=200',null,null,'GET');const j=await r.json();const names=(j.models||[]).map(m=>m.name.replace('models/',''));
+ const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0},stab=n=>/preview|exp|latest/.test(n)?0:1;const bad=/lite|tts|image|live|audio|embed|thinking|robotics|computer|vision|veo|imagen|custom/;
+ const pick=(re,ex)=>names.filter(n=>re.test(n)&&!(ex&&ex.test(n))).sort((a,b)=>ver(b)-ver(a)||stab(b)-stab(a)||a.length-b.length)[0]||'';
+ GC.mMain=pick(/flash/,bad)||GC.mMain;GC.mFast=pick(/flash-lite/,/tts|image|live|audio/)||GC.mMain;GC.mTts=pick(/tts/,/lite|pro/)||pick(/tts/)||GC.mTts;gSaveCfg();return names.length}
+window.gDetect=detect;
+window.openGemini=function(){const r=$('#modalRoot');const v=id=>GC.voices[id]||DEFV[id];
+ r.innerHTML=`<div class="modal"><div><h2>🔑 Gemini (Google AI Studio)</h2><p style="font-size:12.5px;color:var(--tx2)">Free key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--info)">aistudio.google.com/apikey</a>. Key sirf is browser me save hoti hai aur seedha Google ko jaati hai. Brain, mic-transcribe, awaaz aur live web search — sab isi key se.</p>
+ <label class="f">API key 1 (text/jawab ke liye)<input id="gk" type="password" autocomplete="off" value="${esc(GC.key)}" placeholder="AIza…"></label>
+ <label class="f">API key 2 (optional — neeche chuno kaun se agents Key 2 se chalein)<input id="gk2" type="password" autocomplete="off" value="${esc(GC.key2||'')}" placeholder="AIza… (alag Google project ki key)"></label>
+ <p style="font-size:11.5px;color:var(--tx3);margin:-2px 0 6px"><span id="gkm"></span><br>Dono key alag-alag Google AI Studio <b>project</b> ki honi chahiye, tabhi limit alag milti hai. Ek hi project ki 2 key ki limit saath khatam hoti hai.</p>
+ <div class="row"><button class="btn pri" id="gdet">Save + models auto-detect</button><span id="gst" style="font-size:12px;color:var(--tx3)"></span></div>
+ <div class="g2"><label class="f">Main brain<input id="gm1" value="${esc(GC.mMain)}"></label><label class="f">Fast (director + mic)<input id="gm2" value="${esc(GC.mFast)}"></label><label class="f">Deep (optional)<input id="gm3" value="${esc(GC.mPro)}" placeholder="khali = main"></label><label class="f">Voice (TTS) model<input id="gm4" value="${esc(GC.mTts)}"></label></div>
+ <label class="sw">Gemini awaaz (TTS) use karo<input type="checkbox" id="gtts" ${GC.tts?'checked':''}></label>
+ <h3>Agent voices</h3><div class="g2">${AG.map(a=>`<label class="f">${a.n}<select data-gv="${a.id}">${GVOICES.map(x=>`<option ${v(a.id)===x?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="row"><button class="btn sm" id="gtest">🩺 Sab kuch test karo</button></div><pre id="gtres" style="font:11.5px var(--mono);white-space:pre-wrap;color:var(--tx2);margin:0"></pre>
+ <div class="row"><button class="btn sm" id="gvt">▶ Voice test</button><span style="font-size:11.5px;color:var(--tx3)">Free key me TTS ki limit kam hoti hai — error aaye to browser voice par fallback hota hai.</span></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn pri" id="gdone">Done</button></div></div></div>`;
+ const sv=()=>{GC.key=$('#gk').value.trim();GC.key2=$('#gk2').value.trim();GC.mMain=$('#gm1').value.trim();GC.mFast=$('#gm2').value.trim();GC.mPro=$('#gm3').value.trim();GC.mTts=$('#gm4').value.trim();GC.tts=$('#gtts').checked;gSaveCfg()};
+ {const km=$('#gkm');if(km){km.innerHTML=AG.map(a=>`<label style="margin-right:10px;white-space:nowrap">${a.n} <select data-km="${a.id}"><option value="1" ${(GC.kmap[a.id]||1)==1?'selected':''}>Key 1</option><option value="2" ${GC.kmap[a.id]==2?'selected':''}>Key 2</option></select></label>`).join('');km.querySelectorAll('select').forEach(el=>el.onchange=()=>{GC.kmap[el.dataset.km]=+el.value;gSaveCfg()})}}
+ r.querySelectorAll('input,select').forEach(e=>e.addEventListener('change',()=>{if(e.dataset.gv)GC.voices[e.dataset.gv]=e.value;sv()}));
+ $('#gdet').onclick=async()=>{sv();const st=$('#gst');st.textContent='check ho raha hai…';try{const n=await detect();$('#gm1').value=GC.mMain;$('#gm2').value=GC.mFast;$('#gm4').value=GC.mTts;st.textContent='✔ key chalti hai · '+n+' models mile'}catch(e){st.textContent='✖ '+(e.message||e.code)}};
+ $('#gtest').onclick=async()=>{sv();const out=$('#gtres');const L=[];const log=(ok,t)=>{L.push((ok?'✔ ':'✖ ')+t);out.textContent=L.join('\n')};out.textContent='test chal raha hai…';
+  try{const n=await detect();log(true,'key theek hai · '+n+' models · brain='+GC.mMain+' · fast='+GC.mFast+' · tts='+GC.mTts)}catch(e){log(false,'KEY/MODELS: '+(e.message||e.code));return}
+  try{const t=await gSample('Sirf ek shabd me jawab do: haan',{modelTier:'default'});log(true,'brain jawab: '+t.text.slice(0,40))}catch(e){log(false,'BRAIN ('+GC.mMain+'): '+(e.message||e.code))}
+  try{const j=await gSample.json('Return JSON {"ok":true}',{modelTier:'quick'});log(true,'fast/director: '+JSON.stringify(j))}catch(e){log(false,'FAST ('+GC.mFast+'): '+(e.message||e.code))}
+  try{const t=await gSample('Call the tool ping once, then say done.',{tools:[{name:'ping',description:'ping',inputSchema:{type:'object',properties:{x:{type:'string'}}},execute:()=>({pong:true})}]});log(true,'tools (function calling) chal rahe hain')}catch(e){log(false,'TOOLS: '+(e.message||e.code))}
+  try{await gtts('Namaste, test.','zoya');log(true,'Gemini voice (TTS) chal rahi hai')}catch(e){log(false,'VOICE ('+GC.mTts+'): '+(e.message||e.code)+' — browser voice fallback chalega')}
+  log(!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),'mic/camera API '+(navigator.mediaDevices?'available':'nahi'))};
+ $('#gvt').onclick=()=>{sv();stopAudio();r.innerHTML='';voiceTest()};
+ $('#gdone').onclick=()=>{sv();r.innerHTML='';toast('Gemini settings save')}};
+{const b=document.createElement('button');b.className='iconbtn';b.id='btnKey';b.textContent='🔑';b.title='Gemini API key / voice';b.setAttribute('aria-label','Gemini settings');b.onclick=openGemini;$('#btnSet').before(b)}
+if(gDict){const h=document.createElement('button');h.className='ctl'+(GC.hands?' on':'');h.id='bHands';h.textContent='📞';h.title='Hands-free call: agents ke baad mic khud on hota hai';h.setAttribute('aria-label','Hands-free call');h.onclick=()=>{GC.hands=!GC.hands;gSaveCfg();h.classList.toggle('on',GC.hands);toast(GC.hands?'📞 Hands-free ON — agents bolne ke baad mic khud sunega':'Hands-free OFF');if(GC.hands&&!RUN&&!gDict.busy()&&!micLive)micToggle()};$('#bMic').after(h)}
+setInterval(()=>{if(!GC.hands||!gDict||RUN||gDict.busy()||document.hidden||$('#modalRoot').firstChild||!GC.key||pend>0||playing||micLive)return;micToggle()},1000);
+if(!GC.key)setTimeout(openGemini,900);
+else if(!GC.detDone){detect().then(()=>{GC.detDone=true;gSaveCfg()}).catch(()=>{})}
+try{if(!localStorage.getItem('zynx-gq')){localStorage.setItem('zynx-gq','1');S.set.rounds=1;S.set.chat=3;save()}}catch(e){}
+})();
+
+</script>
+</body>
+</html>
